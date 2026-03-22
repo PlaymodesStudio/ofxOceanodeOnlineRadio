@@ -1,4 +1,6 @@
 #include "RadioStationVLC.h"
+#include <cerrno>
+#include <cstring>
 
 SMEMAudioBuffer::SMEMAudioBuffer() noexcept {
     buffer.resize(BUFFER_SIZE);
@@ -106,11 +108,10 @@ void SMEMAudioBuffer::start() noexcept {
 ///
 
 RadioStationVLC::RadioStationVLC() :
-    ofxOceanodeNodeModel("Radio Station VLC"),
-    audioBuffer(std::make_unique<SMEMAudioBuffer>())
+    RadioStationVLCBase("Radio Station VLC"),
+    audioBuffer(std::make_unique<SMEMAudioBuffer>()),
+    instanceId(nextInstanceId.fetch_add(1))
 {
-    ofLogNotice("RadioStationVLC") << "Initializing...";
-    
     if(setupVLC()) {
         loadStations();
         loadAudioDevices();
@@ -131,6 +132,13 @@ RadioStationVLC::~RadioStationVLC() {
 
 void RadioStationVLC::setup() {
     description = "VLC-based radio station with multi-channel output routing";
+    // Create SHM eagerly so OceanodeRadioIn.ar can open it when the SC synth
+    // is instantiated (which happens as soon as the output port is connected,
+    // before the user presses Play).  Active flag is left 0 here; startStream
+    // sets it to 1 once audio is actually flowing.
+    if(!setupSHM()) {
+        ofLogWarning("RadioStationVLC") << "SHM setup failed at init — SC bridge unavailable";
+    }
 }
 
 bool RadioStationVLC::setupVLC() {
@@ -171,28 +179,51 @@ bool RadioStationVLC::setupVLC() {
 void RadioStationVLC::setupParameters() {
     // Add parameters to the node
     addParameter(status);
+#if RADIO_VLC_HAS_SC
+    addParameter(numChannels);
+#endif
     addParameter(volume);
     addParameterDropdown(stationSelector, "Station", 0, stationNames);
     addParameterDropdown(deviceSelector, "Audio Device", 0, deviceNames);
     addParameter(channelSelector);
     addParameter(isPlaying);
-    
+    addParameter(outputToSC);
+
+#if RADIO_VLC_HAS_SC
+    // Expose the SC audio output port so other nodes can connect to it
+    scNode::addOutput("Out");
+#endif
+
     // Setup listeners
     listeners.push(isPlaying.newListener([this](bool& state) {
         onPlayStateChanged(state);
     }));
-    
+
     listeners.push(stationSelector.newListener([this](int& index) {
         onStationChanged(index);
     }));
-    
+
     listeners.push(deviceSelector.newListener([this](int& index) {
         onDeviceChanged(index);
     }));
-    
+
     listeners.push(volume.newListener([this](float& value) {
         onVolumeChanged(value);
     }));
+
+    listeners.push(outputToSC.newListener([this](bool& val) {
+        onOutputModeChanged(val);
+    }));
+
+#if RADIO_VLC_HAS_SC
+    // Rebuild SC synth when channel count changes (triggers graph recompute)
+    listeners.push(numChannels.newListener([this](int& n) {
+        if(oldNumChannels != n) {
+            for(auto& out : outputs) out = out;  // signal reconnection → serverManager rebuilds
+        }
+        oldNumChannels = n;
+    }));
+#endif
 }
 
 string RadioStationVLC::getVLCOptions() const {
@@ -212,9 +243,24 @@ string RadioStationVLC::getVLCOptions() const {
 
 void RadioStationVLC::startStream() {
     if(!vlcInstance || stationSelector >= stationUrls.size()) return;
-    
+
     stopStream();
-    
+
+    // Restart SHM for the new stream: bump generation (UGen resyncs readPos)
+    // and activate.  SHM was already created in setup(); only recreate it here
+    // as a fallback (e.g. if setup() ran before SHM was available).
+    if(shmBase) {
+        OceanodeRadioSHMHeader* hdr = static_cast<OceanodeRadioSHMHeader*>(shmBase);
+        hdr->generation++;
+        __atomic_store_n(&hdr->writePos, 0ULL, __ATOMIC_RELEASE);
+        memset(oradRingBuffer(shmBase), 0, ORAD_RING_BYTES);
+        hdr->active = 1;
+    } else if(!setupSHM()) {
+        ofLogWarning("RadioStationVLC") << "SHM setup failed — SC bridge unavailable";
+    } else if(shmBase) {
+        static_cast<OceanodeRadioSHMHeader*>(shmBase)->active = 1;
+    }
+
     try {
         string url = stationUrls[stationSelector];
         string options = getVLCOptions();
@@ -240,12 +286,15 @@ void RadioStationVLC::startStream() {
             return;
         }
         
-        // Start CoreAudio
-        OSStatus result = AudioOutputUnitStart(audioUnit);
-        if(result != noErr) {
-            ofLogError("RadioStationVLC") << "Failed to start audio unit";
-            cleanup();
-            return;
+        // Start CoreAudio — only needed for system audio output mode.
+        // In SC mode (outputToSC=true) audio flows to SHM → SC; CoreAudio is unused.
+        if(!outputToSC.get()) {
+            OSStatus result = AudioOutputUnitStart(audioUnit);
+            if(result != noErr) {
+                ofLogError("RadioStationVLC") << "Failed to start audio unit";
+                cleanup();
+                return;
+            }
         }
         
         // Start playback
@@ -272,17 +321,23 @@ void RadioStationVLC::stopStream() {
         libvlc_media_player_release(mediaPlayer);
         mediaPlayer = nullptr;
     }
-    
+
     // Only release media if it hasn't been released yet
     if(media) {
         libvlc_media_release(media);
         media = nullptr;
     }
-    
+
     if(audioUnit) {
         AudioOutputUnitStop(audioUnit);
     }
-    
+
+    // Signal SC UGen that streaming has paused (no unmap — SC keeps its mmap valid)
+    if(shmBase) {
+        OceanodeRadioSHMHeader* hdr = static_cast<OceanodeRadioSHMHeader*>(shmBase);
+        hdr->active = 0;
+    }
+
     audioBuffer->clear();
     isStreamActive = false;
     status.set("Stopped");
@@ -290,15 +345,18 @@ void RadioStationVLC::stopStream() {
 
 void RadioStationVLC::cleanup() {
     stopStream();
-    
+
     if(audioUnit) {
-        cleanupAudioUnit();
+        cleanupAudioUnit();  // AudioOutputUnitStop + dispose — audio thread is dead after this
     }
-    
+
     if(vlcInstance) {
         libvlc_release(vlcInstance);
         vlcInstance = nullptr;
     }
+
+    // Full SHM cleanup: unmap + unlink. Safe here because audio thread is stopped.
+    cleanupSHM(true);
 }
 
 // SMEM Callbacks
@@ -353,6 +411,18 @@ void RadioStationVLC::smemAudioPostrender(void* data, uint8_t* p_pcm_buffer,
         self->recreateAudioUnit();
     }
     
+    // Write decoded audio to SHM directly from the VLC thread.
+    // This decouples SHM from CoreAudio: in SC mode the render callback is not
+    // running, so SHM must be fed here instead.
+    if(self->shmBase && bits_per_sample == 16 && channels == 2 && nb_samples > 0) {
+        const int16_t* s16 = reinterpret_cast<const int16_t*>(p_pcm_buffer);
+        std::vector<float> floatBuf(nb_samples * channels);
+        for(uint32_t i = 0; i < nb_samples * channels; ++i) {
+            floatBuf[i] = s16[i] * (1.0f / 32768.0f);
+        }
+        self->writeSHM(floatBuf.data(), nb_samples);
+    }
+
     self->audioBuffer->unlock(size);
 }
 
@@ -392,7 +462,241 @@ void RadioStationVLC::onDeviceChanged(int& index) {
 }
 
 void RadioStationVLC::onVolumeChanged(float& value) {
-    // Volume is applied in the audio callback
+    // Applied in audioCallback for system audio output
+#if RADIO_VLC_HAS_SC
+    // Send amp as a per-channel vector so all channels are scaled equally.
+    // A single float only sets channel 0 of OceanodeParameter.ar(\amp, ..., n, ...).
+    vector<float> ampVec(numChannels.get(), value);
+    for(auto& pair : synthInstances) {
+        if(pair.second) pair.second->set("amp", ampVec);
+    }
+#endif
+}
+
+void RadioStationVLC::onOutputModeChanged(bool& val) {
+    scOutputMode.store(val, std::memory_order_relaxed);
+#if RADIO_VLC_HAS_SC
+    // Run or pause the SC synth instances so audio only enters the SC graph
+    // when the toggle is on.
+    if(val) activate(); else deactivate();
+#endif
+    ofLogNotice("RadioStationVLC") << "Output mode: " << (val ? "SC (SHM)" : "System Audio");
+}
+
+#if RADIO_VLC_HAS_SC
+// ---------------------------------------------------------------------------
+// scNode virtual methods — called by the Oceanode SC graph engine
+// Order per server: buildSynth → setOutputBus → createSynth
+// ---------------------------------------------------------------------------
+
+string RadioStationVLC::getSynthDefName() const {
+    return "RadioStation" + ofToString(numChannels.get());
+}
+
+void RadioStationVLC::buildSynth(ofxSCServer* server) {
+    if(!server) return;
+    if(synthInstances.count(server) && synthInstances[server]) {
+        synthInstances[server]->free();
+        delete synthInstances[server];
+    }
+    synthInstances[server] = new ofxSCSynth(getSynthDefName(), server);
+}
+
+void RadioStationVLC::createSynth(ofxSCServer* server) {
+    if(!server) return;
+    if(!synthInstances.count(server)) buildSynth(server);
+
+    ofxSCSynth* synth = synthInstances[server];
+    synth->set("instanceId", (float)instanceId);
+    synth->set("amp", vector<float>(numChannels.get(), volume.get()));
+    if(synthOutputBuses.count(server)) {
+        synth->set("out", synthOutputBuses[server]);
+    }
+    // Run only if the SC output toggle is on; otherwise create paused.
+    synth->createAndRun(0, 1, getActive() && outputToSC.get());
+
+    // Write nodeID into SHM header so the SC UGen can find us by nodeID scan
+    // (synthdef arg-based instanceId is unreliable due to Oceanode's control bus mapping)
+    // If shmBase is null (e.g. cleanup() was called during a failed startStream on preset load),
+    // retry setupSHM() so the SC UGen can still find us.
+    if(!shmBase) {
+        ofLogWarning("RadioStationVLC") << "createSynth: shmBase is null, retrying setupSHM for instanceId=" << instanceId;
+        setupSHM();
+    }
+    if(shmBase) {
+        OceanodeRadioSHMHeader* hdr = static_cast<OceanodeRadioSHMHeader*>(shmBase);
+        hdr->scNodeID = static_cast<uint32_t>(synth->nodeID);
+    } else {
+        ofLogError("RadioStationVLC") << "createSynth: SHM unavailable, SC UGen cannot connect to instanceId=" << instanceId;
+    }
+}
+
+void RadioStationVLC::moveSynthBefore(ofxSCServer* server, int nodeID) {
+    if(!server || !synthInstances.count(server) || !synthInstances[server]) return;
+    ofxSCSynth* synth = synthInstances[server];
+    synth->set("amp", vector<float>(numChannels.get(), volume.get()));
+    if(synthOutputBuses.count(server)) {
+        synth->set("out", synthOutputBuses[server]);
+    }
+    synth->moveBefore(nodeID);
+}
+
+void RadioStationVLC::free(ofxSCServer* server) {
+    if(synthInstances.count(server) && synthInstances[server]) {
+        synthInstances[server]->free();
+        delete synthInstances[server];
+        synthInstances[server] = nullptr;
+    }
+}
+
+void RadioStationVLC::setOutputBus(ofxSCServer* server, int index, int bus) {
+    if(!server) return;
+    synthOutputBuses[server] = bus;
+    if(synthInstances.count(server) && synthInstances[server]) {
+        synthInstances[server]->set("out", bus);
+    }
+}
+
+int RadioStationVLC::getLastSynthID(ofxSCServer* server) {
+    if(synthInstances.count(server) && synthInstances[server]) {
+        return synthInstances[server]->nodeID;
+    }
+    return -1;
+}
+
+void RadioStationVLC::activate() {
+    if(!outputToSC.get()) return;  // respect the "Output to SC" toggle
+    for(auto& pair : synthInstances) {
+        if(pair.second) pair.second->run(true);
+    }
+}
+
+void RadioStationVLC::deactivate() {
+    for(auto& pair : synthInstances) {
+        if(pair.second) pair.second->run(false);
+    }
+}
+
+#endif // RADIO_VLC_HAS_SC
+
+// ---------------------------------------------------------------------------
+// SHM bridge implementation
+// ---------------------------------------------------------------------------
+
+bool RadioStationVLC::setupSHM() {
+    // Soft-close any existing mapping (no unlink — SC UGen may still be mmapped)
+    if(shmBase) {
+        OceanodeRadioSHMHeader* hdr = static_cast<OceanodeRadioSHMHeader*>(shmBase);
+        hdr->active = 0;
+        munmap(shmBase, ORAD_TOTAL_BYTES);
+        shmBase = nullptr;
+    }
+    if(shmFd >= 0) {
+        close(shmFd);
+        shmFd = -1;
+    }
+
+    // Build instance-specific SHM name: "/OceanodeRadio_N"
+    char shmName[OCEANODE_RADIO_SHM_NAME_MAX];
+    snprintf(shmName, sizeof(shmName), "%s_%d", OCEANODE_RADIO_SHM_BASE, instanceId);
+    // Create new segment (O_EXCL); if it already exists (crash recovery), open it.
+    bool isNew = false;
+    shmFd = shm_open(shmName, O_CREAT | O_EXCL | O_RDWR, 0644);
+    if(shmFd >= 0) {
+        isNew = true;
+    } else if(errno == EEXIST) {
+        shmFd = shm_open(shmName, O_RDWR, 0644);
+    }
+
+    if(shmFd < 0) {
+        ofLogError("RadioStationVLC") << "shm_open failed: " << strerror(errno);
+        return false;
+    }
+
+    if(isNew) {
+        if(ftruncate(shmFd, static_cast<off_t>(ORAD_TOTAL_BYTES)) != 0) {
+            ofLogError("RadioStationVLC") << "ftruncate failed: " << strerror(errno);
+            close(shmFd);
+            shmFd = -1;
+            shm_unlink(shmName);
+            return false;
+        }
+    }
+
+    shmBase = mmap(nullptr, ORAD_TOTAL_BYTES, PROT_READ | PROT_WRITE, MAP_SHARED, shmFd, 0);
+    if(shmBase == MAP_FAILED) {
+        ofLogError("RadioStationVLC") << "mmap failed: " << strerror(errno);
+        close(shmFd);
+        shmFd = -1;
+        shmBase = nullptr;
+        return false;
+    }
+
+    // Initialise header — bump generation so SC UGen knows to resync its read cursor
+    OceanodeRadioSHMHeader* hdr = static_cast<OceanodeRadioSHMHeader*>(shmBase);
+    hdr->magic        = OCEANODE_RADIO_SHM_MAGIC;
+    hdr->version      = OCEANODE_RADIO_SHM_VERSION;
+    hdr->sampleRate   = 44100;
+    hdr->channels     = ORAD_CHANNELS;
+    hdr->bufferFrames = ORAD_RING_FRAMES;
+    hdr->generation++;  // SC UGen detects this and resets its readPos
+    hdr->active       = 0;  // startStream() sets this to 1 once audio flows
+    __atomic_store_n(&hdr->writePos, 0ULL, __ATOMIC_RELEASE);
+
+    // Zero ring for a clean start
+    memset(oradRingBuffer(shmBase), 0, ORAD_RING_BYTES);
+
+    ofLogNotice("RadioStationVLC") << "SHM ready: " << shmName
+                                   << " (" << (ORAD_TOTAL_BYTES / 1024 / 1024) << " MB)";
+    return true;
+}
+
+void RadioStationVLC::cleanupSHM(bool withUnlink) {
+    if(shmBase) {
+        OceanodeRadioSHMHeader* hdr = static_cast<OceanodeRadioSHMHeader*>(shmBase);
+        hdr->active = 0;
+        munmap(shmBase, ORAD_TOTAL_BYTES);
+        shmBase = nullptr;
+    }
+    if(shmFd >= 0) {
+        close(shmFd);
+        shmFd = -1;
+    }
+    if(withUnlink) {
+        // Removes the name; any SC UGens that still have the segment mmapped
+        // keep their mapping valid but will see active=0 and output silence.
+        char shmName[OCEANODE_RADIO_SHM_NAME_MAX];
+        snprintf(shmName, sizeof(shmName), "%s_%d", OCEANODE_RADIO_SHM_BASE, instanceId);
+        shm_unlink(shmName);
+    }
+}
+
+void RadioStationVLC::writeSHM(const float* interleavedBuf, uint32_t frames) noexcept {
+    if(!shmBase || frames == 0) return;
+
+    OceanodeRadioSHMHeader* hdr = static_cast<OceanodeRadioSHMHeader*>(shmBase);
+    float* ring = oradRingBuffer(shmBase);
+
+    // Relaxed load: we are the only writer so no other store needs to be ordered here
+    uint64_t wp       = __atomic_load_n(&hdr->writePos, __ATOMIC_RELAXED);
+    uint32_t startIdx = static_cast<uint32_t>(wp & ORAD_RING_MASK);
+
+    if(startIdx + frames <= ORAD_RING_FRAMES) {
+        // Contiguous write — one memcpy
+        memcpy(ring + startIdx * ORAD_CHANNELS, interleavedBuf,
+               frames * ORAD_CHANNELS * sizeof(float));
+    } else {
+        // Wraps around — two memcpys
+        uint32_t first  = ORAD_RING_FRAMES - startIdx;
+        uint32_t second = frames - first;
+        memcpy(ring + startIdx * ORAD_CHANNELS, interleavedBuf,
+               first * ORAD_CHANNELS * sizeof(float));
+        memcpy(ring, interleavedBuf + first * ORAD_CHANNELS,
+               second * ORAD_CHANNELS * sizeof(float));
+    }
+
+    // Release store: all ring data written above is now visible to the reader
+    __atomic_store_n(&hdr->writePos, wp + frames, __ATOMIC_RELEASE);
 }
 
 ///
@@ -541,7 +845,7 @@ for(const auto& deviceId : deviceIds) {
                                                          << " with " << totalChannels << " channels";
                         }
                     }
-                    free(bufferList);
+                    ::free(bufferList);
                 }
             }
         }
@@ -702,8 +1006,8 @@ void RadioStationVLC::updateChannelCount() {
             channelSelector = 1;
         }
     }
-    
-    free(bufferList);
+
+    ::free(bufferList);
 }
 
 void RadioStationVLC::cleanupAudioUnit() {
@@ -812,42 +1116,40 @@ OSStatus RadioStationVLC::audioCallback(void *inRefCon,
     if(!radio || radio->isChangingDevice) return noErr;
     
     try {
-        // Clear all channels first
+        // Clear all CoreAudio output channels first
         for(UInt32 i = 0; i < ioData->mNumberBuffers; i++) {
             float* buffer = static_cast<float*>(ioData->mBuffers[i].mData);
             memset(buffer, 0, sizeof(float) * inNumberFrames);
         }
 
-        // Calculate target channels (0-based)
-        int leftChannelIdx = radio->channelSelector - 1;
-        int rightChannelIdx = leftChannelIdx + 1;
-
-        // Validate target channels
-        if(leftChannelIdx < 0 ||
-           rightChannelIdx >= (int)ioData->mNumberBuffers ||
-           leftChannelIdx >= (int)ioData->mNumberBuffers) {
+        // If SC output mode is active: CoreAudio stays silent (SHM is fed by smemAudioPostrender)
+        if(radio->scOutputMode.load(std::memory_order_relaxed)) {
             return noErr;
         }
 
-        // Get pointers to target channel buffers
-        float* leftBuffer = static_cast<float*>(ioData->mBuffers[leftChannelIdx].mData);
+        // System audio mode: decode from VLC ring into interleaved stereo temp buffer
+        std::vector<float> tempBuffer(inNumberFrames * 2);
+        radio->audioBuffer->read(tempBuffer.data(), inNumberFrames);
+
+        // System audio mode: route to the selected CoreAudio channel pair
+        int leftChannelIdx  = radio->channelSelector - 1;
+        int rightChannelIdx = leftChannelIdx + 1;
+
+        if(leftChannelIdx < 0 ||
+           rightChannelIdx >= (int)ioData->mNumberBuffers ||
+           leftChannelIdx  >= (int)ioData->mNumberBuffers) {
+            return noErr;
+        }
+
+        float* leftBuffer  = static_cast<float*>(ioData->mBuffers[leftChannelIdx].mData);
         float* rightBuffer = static_cast<float*>(ioData->mBuffers[rightChannelIdx].mData);
 
         if(!leftBuffer || !rightBuffer) return noErr;
 
-        static std::vector<float> tempBuffer;
-        if(tempBuffer.size() < inNumberFrames * 2) {
-            tempBuffer.resize(inNumberFrames * 2);
-        }
-
-        size_t framesRead = radio->audioBuffer->read(tempBuffer.data(), inNumberFrames);
-
         float volume = radio->volume;
         for(UInt32 i = 0; i < inNumberFrames; i++) {
-            if(i < framesRead) {
-                leftBuffer[i] = tempBuffer[i * 2] * volume;
-                rightBuffer[i] = tempBuffer[i * 2 + 1] * volume;
-            }
+            leftBuffer[i]  = tempBuffer[i * 2]     * volume;
+            rightBuffer[i] = tempBuffer[i * 2 + 1] * volume;
         }
 
         return noErr;

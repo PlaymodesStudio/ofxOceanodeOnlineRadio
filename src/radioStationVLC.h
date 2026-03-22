@@ -1,15 +1,33 @@
 #ifndef RadioStationVLC_h
 #define RadioStationVLC_h
 
-#include "ofxOceanodeNodeModel.h"
+// ---------------------------------------------------------------------------
+// Optional dependency: ofxOceanodeSuperCollider
+// If scNode.h is in the include path the SC output port is compiled in.
+// If not, the node works as a standalone audio player with no SC integration.
+// ---------------------------------------------------------------------------
+#if __has_include("scNode.h")
+  #include "scNode.h"
+  #include "ofxSCSynth.h"
+  #define RADIO_VLC_HAS_SC 1
+  using RadioStationVLCBase = scNode;
+#else
+  #include "ofxOceanodeNodeModel.h"
+  #define RADIO_VLC_HAS_SC 0
+  using RadioStationVLCBase = ofxOceanodeNodeModel;
+#endif
+
+#include "OceanodeRadioSHM.h"
 #include <vlc/vlc.h>
 #include <AudioToolbox/AudioToolbox.h>
 #include <CoreAudio/CoreAudio.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <unistd.h>
 #include <vector>
 #include <mutex>
 #include <atomic>
-
-// In radioStationVLC.h, replace the current SMEMAudioBuffer class with:
 
 class SMEMAudioBuffer {
 public:
@@ -17,14 +35,13 @@ public:
     static constexpr size_t FRAME_SIZE = 4608;
     static constexpr size_t OPTIMAL_FILL_LEVEL = BUFFER_SIZE / 3;
     static constexpr size_t MIN_READ_THRESHOLD = FRAME_SIZE * 8;
-    
+
     SMEMAudioBuffer() noexcept;
     ~SMEMAudioBuffer() noexcept = default;
-    
-    // Delete copy constructor and assignment
+
     SMEMAudioBuffer(const SMEMAudioBuffer&) = delete;
     SMEMAudioBuffer& operator=(const SMEMAudioBuffer&) = delete;
-    
+
     uint8_t* getLockPointer(size_t size) noexcept;
     void unlock(size_t size) noexcept;
     size_t read(float* output, size_t frames) noexcept;
@@ -32,7 +49,7 @@ public:
     void clear() noexcept;
     void stop() noexcept;
     void start() noexcept;
-    
+
 private:
     std::vector<uint8_t> buffer;
     size_t readPos{0};
@@ -42,31 +59,47 @@ private:
     std::atomic<bool> active{true};
 };
 
-class RadioStationVLC : public ofxOceanodeNodeModel {
+#if RADIO_VLC_HAS_SC
+class ofxSCServer;
+#endif
+
+class RadioStationVLC : public RadioStationVLCBase {
 public:
     struct AudioDeviceInfo {
         string name;
         AudioDeviceID deviceId;
         vector<UInt32> outputChannels;
     };
-    
+
     RadioStationVLC();
     ~RadioStationVLC();
-    
+
     void setup() override;
-    
+
+#if RADIO_VLC_HAS_SC
+    // scNode overrides — only compiled when ofxOceanodeSuperCollider is present
+    void buildSynth(ofxSCServer* server) override;
+    void createSynth(ofxSCServer* server) override;
+    void moveSynthBefore(ofxSCServer* server, int nodeID) override;
+    void free(ofxSCServer* server) override;
+    void setOutputBus(ofxSCServer* server, int index, int bus) override;
+    int  getLastSynthID(ofxSCServer* server) override;
+    void activate() override;
+    void deactivate() override;
+#endif
+
 private:
     // VLC components
     libvlc_instance_t* vlcInstance{nullptr};
     libvlc_media_player_t* mediaPlayer{nullptr};
     libvlc_media_t* media{nullptr};
-    
+
     // Audio components
     AudioComponent audioComponent{nullptr};
     AudioComponentInstance audioUnit{nullptr};
     std::unique_ptr<SMEMAudioBuffer> audioBuffer;
     std::mutex audioMutex;
-    
+
     // Audio format info
     struct AudioFormat {
         unsigned int rate{44100};
@@ -75,66 +108,91 @@ private:
         bool isFloat{false};
         std::atomic<bool> needsUpdate{true};
     } currentFormat;
-    
+
+#if RADIO_VLC_HAS_SC
+    // SC synth instances and bus assignments (one per server, like scFM7)
+    std::map<ofxSCServer*, ofxSCSynth*> synthInstances;
+    std::map<ofxSCServer*, int>         synthOutputBuses;
+    int                                 oldNumChannels{2};
+    ofParameter<int>                    numChannels{"N Chan", 2, 1, 8};
+#endif
+
     // Parameters
-    ofParameter<int> stationSelector;
-    ofParameter<int> deviceSelector;
-    ofParameter<int> channelSelector{"Output Channel", 1, 1, 64};
-    ofParameter<bool> isPlaying{"Play", false};
-    ofParameter<float> volume{"Volume", 1.0, 0.0, 1.0};
+    ofParameter<int>    stationSelector;
+    ofParameter<int>    deviceSelector;
+    ofParameter<int>    channelSelector{"Output Channel", 1, 1, 64};
+    ofParameter<bool>   isPlaying{"Play", false};
+    ofParameter<float>  volume{"Volume", 1.0, 0.0, 1.0};
+    ofParameter<bool>   outputToSC{"Output to SC", false};
     ofParameter<string> status{"Status", "Initializing..."};
-    ofEventListeners listeners;
-    
+    ofEventListeners    listeners;
+
     // Data
-    vector<string> stationNames;
-    vector<string> stationUrls;
-    vector<string> deviceNames;
+    vector<string>          stationNames;
+    vector<string>          stationUrls;
+    vector<string>          deviceNames;
     vector<AudioDeviceInfo> devices;
-    string currentUrl;
-    std::atomic<bool> isStreamActive{false};
-    std::atomic<bool> isChangingDevice{false};
-    
+    string                  currentUrl;
+    std::atomic<bool>       isStreamActive{false};
+    std::atomic<bool>       isChangingDevice{false};
+
+    // SHM bridge to SuperCollider
+    void*            shmBase{nullptr};
+    int              shmFd{-1};
+    std::atomic<bool> scOutputMode{false};
+    int              instanceId{0};               // unique per node instance
+    inline static std::atomic<int> nextInstanceId{0};
+
     // SMEM callbacks
     static void* smemSetup(void** p_data, char* chroma, unsigned* rate, unsigned* channels);
     static void smemCleanup(void* data);
     static void smemAudioPrerender(void* data, uint8_t** pp_pcm_buffer, size_t size);
     static void smemAudioPostrender(void* data, uint8_t* p_pcm_buffer, unsigned int channels,
-                                  unsigned int rate, unsigned int nb_samples, unsigned int bits_per_sample,
-                                  size_t size, int64_t pts);
-    
+                                    unsigned int rate, unsigned int nb_samples, unsigned int bits_per_sample,
+                                    size_t size, int64_t pts);
+
     // CoreAudio callback
-    static OSStatus audioCallback(void *inRefCon,
-                                AudioUnitRenderActionFlags *ioActionFlags,
-                                const AudioTimeStamp *inTimeStamp,
-                                UInt32 inBusNumber,
-                                UInt32 inNumberFrames,
-                                AudioBufferList *ioData);
-    
+    static OSStatus audioCallback(void* inRefCon,
+                                  AudioUnitRenderActionFlags* ioActionFlags,
+                                  const AudioTimeStamp* inTimeStamp,
+                                  UInt32 inBusNumber,
+                                  UInt32 inNumberFrames,
+                                  AudioBufferList* ioData);
+
     // Setup functions
     bool setupVLC();
     void setupParameters();
     bool setupAudioUnit();
     string getVLCOptions() const;
-    
+
     // Utility functions
     void loadStations();
     void loadAudioDevices();
     void updateChannelCount();
     bool recreateAudioUnit();
     void cleanupAudioUnit();
-    
+
     // Stream control
     void startStream();
     void stopStream();
     void setVolume(float vol);
-    
+
     // Event handlers
     void onPlayStateChanged(bool& state);
     void onStationChanged(int& index);
     void onDeviceChanged(int& index);
     void onVolumeChanged(float& value);
-    
-    // Cleanup
+    void onOutputModeChanged(bool& val);
+
+    // SHM helpers (called from main thread only, except writeSHM)
+    bool setupSHM();
+    void cleanupSHM(bool withUnlink = false);
+    void writeSHM(const float* interleavedBuf, uint32_t frames) noexcept;
+
+#if RADIO_VLC_HAS_SC
+    string getSynthDefName() const;
+#endif
+
     void cleanup();
 };
 
