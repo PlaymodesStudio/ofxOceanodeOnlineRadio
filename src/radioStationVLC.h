@@ -42,8 +42,8 @@ public:
     SMEMAudioBuffer(const SMEMAudioBuffer&) = delete;
     SMEMAudioBuffer& operator=(const SMEMAudioBuffer&) = delete;
 
-    uint8_t* getLockPointer(size_t size) noexcept;
-    void unlock(size_t size) noexcept;
+    void write(const uint8_t* input, size_t size) noexcept;
+    void discard() noexcept;
     size_t read(float* output, size_t frames) noexcept;
     size_t getAvailableFrames() const noexcept;
     void clear() noexcept;
@@ -75,6 +75,7 @@ public:
     ~RadioStationVLC();
 
     void setup() override;
+    void update(ofEventArgs& args) override;
 
 #if RADIO_VLC_HAS_SC
     // scNode overrides — only compiled when ofxOceanodeSuperCollider is present
@@ -83,6 +84,7 @@ public:
     void moveSynthBefore(ofxSCServer* server, int nodeID) override;
     void free(ofxSCServer* server) override;
     void setOutputBus(ofxSCServer* server, int index, int bus) override;
+    int  getOutputBusIndex(ofxSCServer* server, int index) override;
     int  getLastSynthID(ofxSCServer* server) override;
     void activate() override;
     void deactivate() override;
@@ -98,6 +100,7 @@ private:
     AudioComponent audioComponent{nullptr};
     AudioComponentInstance audioUnit{nullptr};
     std::unique_ptr<SMEMAudioBuffer> audioBuffer;
+    std::vector<uint8_t> decodeScratch; // VLC's prerender target, separate from system output
     std::mutex audioMutex;
 
     // Audio format info
@@ -135,6 +138,9 @@ private:
     string                  currentUrl;
     std::atomic<bool>       isStreamActive{false};
     std::atomic<bool>       isChangingDevice{false};
+    std::atomic<uint64_t>   decodedFrames{0};
+    uint64_t                observedDecodedFrames{0};
+    float                   lastDecodedAt{0.0f};
 
     // SHM bridge to SuperCollider
     void*            shmBase{nullptr};

@@ -1,53 +1,43 @@
 #include "RadioStationVLC.h"
 #include <cerrno>
 #include <cstring>
+#include <new>
 
 SMEMAudioBuffer::SMEMAudioBuffer() noexcept {
     buffer.resize(BUFFER_SIZE);
     clear();
 }
 
-void SMEMAudioBuffer::unlock(size_t size) noexcept {
+void SMEMAudioBuffer::write(const uint8_t* input, size_t size) noexcept {
+    if(!input) return;
+    size -= size % 4; // interleaved stereo s16 frames
+    if(size == 0) return;
+    if(size > BUFFER_SIZE) {
+        input += size - BUFFER_SIZE;
+        size = BUFFER_SIZE;
+    }
     std::lock_guard<std::mutex> lock(mutex);
     if (!active) return;
-    
+
+    // This is a live stream: when the consumer falls behind, drop old audio
+    // instead of letting a full queue block VLC's decoder.
+    const size_t drop = size > BUFFER_SIZE - available ? size - (BUFFER_SIZE - available) : 0;
+    readPos = (readPos + drop) % BUFFER_SIZE;
+    available -= drop;
+
+    const size_t first = std::min(size, BUFFER_SIZE - writePos);
+    memcpy(buffer.data() + writePos, input, first);
+    if(size > first) memcpy(buffer.data(), input + first, size - first);
     writePos = (writePos + size) % BUFFER_SIZE;
     available += size;
 }
 
-
-uint8_t* SMEMAudioBuffer::getLockPointer(size_t size) noexcept {
+void SMEMAudioBuffer::discard() noexcept {
     std::lock_guard<std::mutex> lock(mutex);
-    
-    if (!active || size == 0) return nullptr;
-    
-    size_t availableSpace;
-    if (writePos >= readPos) {
-        // Space available at end of buffer
-        availableSpace = BUFFER_SIZE - writePos;
-        if (availableSpace >= size) {
-            // Enough space at end
-            return buffer.data() + writePos;
-        } else if (readPos > size) {
-            // Wrap around to start
-            writePos = 0;
-            return buffer.data() + writePos;
-        } else {
-            // Not enough space
-            return nullptr;
-        }
-    } else {
-        // Space between writePos and readPos
-        availableSpace = readPos - writePos;
-        if (availableSpace >= size) {
-            return buffer.data() + writePos;
-        } else {
-            // Not enough space
-            return nullptr;
-        }
-    }
+    // The system-output queue is not consumed while audio goes to SC.
+    readPos = writePos;
+    available = 0;
 }
-
 
 
 size_t SMEMAudioBuffer::read(float* output, size_t frames) noexcept {
@@ -63,10 +53,12 @@ size_t SMEMAudioBuffer::read(float* output, size_t frames) noexcept {
         return frames;
     }
     
-    const int16_t* input = reinterpret_cast<const int16_t*>(buffer.data() + readPos);
-    
-    for (size_t i = 0; i < framesToRead * 2; i++) {
-        output[i] = input[i] / 32768.0f;
+    for(size_t i = 0; i < framesToRead; ++i) {
+        int16_t stereo[2];
+        const size_t pos = (readPos + i * bytesPerFrame) % BUFFER_SIZE;
+        memcpy(stereo, buffer.data() + pos, bytesPerFrame);
+        output[i * 2] = stereo[0] * (1.0f / 32768.0f);
+        output[i * 2 + 1] = stereo[1] * (1.0f / 32768.0f);
     }
     
     size_t bytesRead = framesToRead * bytesPerFrame;
@@ -97,9 +89,7 @@ void SMEMAudioBuffer::stop() noexcept {
 }
 
 void SMEMAudioBuffer::start() noexcept {
-    std::lock_guard<std::mutex> lock(mutex);
     clear();
-    active = true;
 }
 
 
@@ -139,6 +129,34 @@ void RadioStationVLC::setup() {
     if(!setupSHM()) {
         ofLogWarning("RadioStationVLC") << "SHM setup failed at init — SC bridge unavailable";
     }
+}
+
+void RadioStationVLC::update(ofEventArgs&) {
+    if(!isPlaying.get() || !vlcInstance) return;
+
+    const float now = ofGetElapsedTimef();
+    const uint64_t frames = decodedFrames.load(std::memory_order_relaxed);
+    if(frames != observedDecodedFrames) {
+        observedDecodedFrames = frames;
+        lastDecodedAt = now;
+        if(stationSelector >= 0 && stationSelector < (int)stationNames.size()) {
+            const string playing = "Playing: " + stationNames[stationSelector];
+            if(status.get() != playing) status.set(playing);
+        }
+        return;
+    }
+
+    // libvlc_media_player_play only confirms that startup was requested. A
+    // stream can end or remain in Playing state while delivering no PCM.
+    const libvlc_state_t state = mediaPlayer ? libvlc_media_player_get_state(mediaPlayer) : libvlc_Error;
+    const bool ended = state == libvlc_Error || state == libvlc_Ended || state == libvlc_Stopped;
+    if(now - lastDecodedAt < (ended ? 10.0f : 20.0f)) return;
+
+    ofLogWarning("RadioStationVLC") << "No decoded audio from "
+        << (stationSelector >= 0 && stationSelector < (int)stationNames.size()
+            ? stationNames[stationSelector] : "selected station")
+        << "; reconnecting";
+    startStream();
 }
 
 bool RadioStationVLC::setupVLC() {
@@ -245,6 +263,9 @@ void RadioStationVLC::startStream() {
     if(!vlcInstance || stationSelector >= stationUrls.size()) return;
 
     stopStream();
+    decodedFrames.store(0, std::memory_order_relaxed);
+    observedDecodedFrames = 0;
+    lastDecodedAt = ofGetElapsedTimef();
 
     // Restart SHM for the new stream: bump generation (UGen resyncs readPos)
     // and activate.  SHM was already created in setup(); only recreate it here
@@ -268,6 +289,7 @@ void RadioStationVLC::startStream() {
         // Create media with SMEM options
         media = libvlc_media_new_location(vlcInstance, url.c_str());
         if(!media) {
+            stopStream();
             status.set("Failed to create media");
             return;
         }
@@ -281,7 +303,7 @@ void RadioStationVLC::startStream() {
         // Create player
         mediaPlayer = libvlc_media_player_new_from_media(media);
         if(!mediaPlayer) {
-            libvlc_media_release(media);
+            stopStream();
             status.set("Failed to create player");
             return;
         }
@@ -292,7 +314,8 @@ void RadioStationVLC::startStream() {
             OSStatus result = AudioOutputUnitStart(audioUnit);
             if(result != noErr) {
                 ofLogError("RadioStationVLC") << "Failed to start audio unit";
-                cleanup();
+                stopStream();
+                status.set("Audio output failed");
                 return;
             }
         }
@@ -300,10 +323,11 @@ void RadioStationVLC::startStream() {
         // Start playback
         if(libvlc_media_player_play(mediaPlayer) == 0) {
             isStreamActive = true;
-            status.set("Playing: " + stationNames[stationSelector]);
+            status.set("Connecting: " + stationNames[stationSelector]);
         } else {
+            stopStream();
             status.set("Playback failed");
-            cleanup();
+            return;
         }
         
         libvlc_media_release(media);
@@ -311,7 +335,8 @@ void RadioStationVLC::startStream() {
         
     } catch (const std::exception& e) {
         ofLogError("RadioStationVLC") << "Error starting stream: " << e.what();
-        cleanup();
+        stopStream();
+        status.set("Playback failed");
     }
 }
 
@@ -374,14 +399,19 @@ void RadioStationVLC::smemCleanup(void* data) {
 
 void RadioStationVLC::smemAudioPrerender(void* data, uint8_t** pp_pcm_buffer, size_t size) {
     auto* self = static_cast<RadioStationVLC*>(data);
-    if(!self || !self->audioBuffer) {
+    if(!self || size == 0) {
         *pp_pcm_buffer = nullptr;
         return;
     }
-    
-    *pp_pcm_buffer = self->audioBuffer->getLockPointer(size);
-    if(!*pp_pcm_buffer) {
-        ofLogError("RadioStationVLC") << "Failed to get buffer of size: " << size;
+
+    // VLC must always have space to decode. The CoreAudio queue is optional
+    // and may be stopped while the SC shared-memory path is playing.
+    try {
+        self->decodeScratch.resize(size);
+        *pp_pcm_buffer = self->decodeScratch.data();
+    } catch(const std::bad_alloc&) {
+        *pp_pcm_buffer = nullptr;
+        ofLogError("RadioStationVLC") << "Could not allocate VLC decode buffer of size: " << size;
     }
 }
 
@@ -391,6 +421,7 @@ void RadioStationVLC::smemAudioPostrender(void* data, uint8_t* p_pcm_buffer,
                                         size_t size, int64_t pts) {
     auto* self = static_cast<RadioStationVLC*>(data);
     if(!self || !self->audioBuffer) return;
+    if(!p_pcm_buffer || size == 0) return;
     
     // Handle format changes
     if(self->currentFormat.rate != rate ||
@@ -414,16 +445,20 @@ void RadioStationVLC::smemAudioPostrender(void* data, uint8_t* p_pcm_buffer,
     // Write decoded audio to SHM directly from the VLC thread.
     // This decouples SHM from CoreAudio: in SC mode the render callback is not
     // running, so SHM must be fed here instead.
-    if(self->shmBase && bits_per_sample == 16 && channels == 2 && nb_samples > 0) {
-        const int16_t* s16 = reinterpret_cast<const int16_t*>(p_pcm_buffer);
-        std::vector<float> floatBuf(nb_samples * channels);
-        for(uint32_t i = 0; i < nb_samples * channels; ++i) {
-            floatBuf[i] = s16[i] * (1.0f / 32768.0f);
+    if(bits_per_sample == 16 && channels == 2 && nb_samples > 0 &&
+       size >= (size_t)nb_samples * channels * sizeof(int16_t)) {
+        if(self->shmBase) {
+            const int16_t* s16 = reinterpret_cast<const int16_t*>(p_pcm_buffer);
+            std::vector<float> floatBuf(nb_samples * channels);
+            for(uint32_t i = 0; i < nb_samples * channels; ++i) {
+                floatBuf[i] = s16[i] * (1.0f / 32768.0f);
+            }
+            self->writeSHM(floatBuf.data(), nb_samples);
         }
-        self->writeSHM(floatBuf.data(), nb_samples);
+        if(!self->scOutputMode.load(std::memory_order_relaxed))
+            self->audioBuffer->write(p_pcm_buffer, size);
+        self->decodedFrames.fetch_add(nb_samples, std::memory_order_relaxed);
     }
-
-    self->audioBuffer->unlock(size);
 }
 
 // Event Handlers
@@ -475,6 +510,12 @@ void RadioStationVLC::onVolumeChanged(float& value) {
 
 void RadioStationVLC::onOutputModeChanged(bool& val) {
     scOutputMode.store(val, std::memory_order_relaxed);
+    if(val) audioBuffer->discard();
+    if(isStreamActive.load(std::memory_order_relaxed) && audioUnit) {
+        const OSStatus result = val ? AudioOutputUnitStop(audioUnit) : AudioOutputUnitStart(audioUnit);
+        if(result != noErr)
+            ofLogError("RadioStationVLC") << "Could not switch CoreAudio output mode: " << result;
+    }
 #if RADIO_VLC_HAS_SC
     // Run or pause the SC synth instances so audio only enters the SC graph
     // when the toggle is on.
@@ -555,6 +596,12 @@ void RadioStationVLC::setOutputBus(ofxSCServer* server, int index, int bus) {
     if(synthInstances.count(server) && synthInstances[server]) {
         synthInstances[server]->set("out", bus);
     }
+}
+
+int RadioStationVLC::getOutputBusIndex(ofxSCServer* server, int index) {
+    if(index != 0) return -1;
+    auto it = synthOutputBuses.find(server);
+    return it != synthOutputBuses.end() ? it->second : -1;
 }
 
 int RadioStationVLC::getLastSynthID(ofxSCServer* server) {
