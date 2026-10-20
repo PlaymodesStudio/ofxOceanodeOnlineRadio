@@ -1,23 +1,13 @@
 #pragma once
-#include "radioStationVLC.h"
 
-class ofxOceanodeOnlineRadio {
-public:
-    static void registerModels(ofxOceanode &oceanode) {
-        // Check and create radio directory if needed
-        string radioDir = ofToDataPath("radio", true);
-        if(!ofDirectory::doesDirectoryExist(radioDir)) {
-            ofDirectory::createDirectory(radioDir);
-            
-            // Copy default stations file if it doesn't exist
-            string defaultStations = ofToDataPath("radio/stations.json");
-            if(!ofFile::doesFileExist(defaultStations)) {
-                string addonStations = ofFilePath::join(ofFilePath::getAbsolutePath(""),
-                    "../../../addons/ofxOceanodeOnlineRadio/data/radio/stations.json");
-                ofFile::copyFromTo(addonStations, defaultStations);
-            }
-        }
-        
-        oceanode.registerModel<RadioStationVLC>("Radio");
-    }
-};
+// Declarations only: the node headers and the bodies live in ofxOceanodeOnlineRadio.cpp, so
+// including this header does not compile every node of the addon again.
+
+class ofxOceanode;
+
+namespace ofxOceanodeOnlineRadio{
+
+void registerModels(ofxOceanode &o);
+void registerCollection(ofxOceanode &o);
+
+}

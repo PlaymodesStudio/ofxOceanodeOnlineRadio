@@ -10,6 +10,7 @@ common:
     ADDON_SOURCES = src/radioStationVLC.cpp
     ADDON_SOURCES += src/radioStationVLC.h
     ADDON_SOURCES += src/ofxOceanodeOnlineRadio.h
+    ADDON_SOURCES += src/ofxOceanodeOnlineRadio.cpp
     ADDON_INCLUDES = src
 
 osx:
