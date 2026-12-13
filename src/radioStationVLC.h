@@ -80,6 +80,11 @@ public:
 #if RADIO_VLC_HAS_SC
     // scNode overrides — only compiled when ofxOceanodeSuperCollider is present
     void buildSynth(ofxSCServer* server) override;
+    // RadioStation<n> is compiled outside Defaults: with Load Synthdefs On
+    // Preset the server loads only the folders nodes ask for.
+    std::string requiredSynthdefFolder() const override {
+        return ofToDataPath("Supercollider/Synthdefs/Source/Radio/RadioStation", true);
+    }
     void createSynth(ofxSCServer* server) override;
     void moveSynthBefore(ofxSCServer* server, int nodeID) override;
     void free(ofxSCServer* server) override;
