@@ -1,165 +1,1648 @@
 {
-  "80s.hits": "https://onlineradiobox.com/json/us/80s/play",
-  "90s.hits": "https://onlineradiobox.com/json/uk/absolute90s/play",
-  "ambient.sleep": "https://streamingv2.shoutcast.com/ambient-sleeping-pill",
+  "60s.chante_france_60_s": {
+    "url": "http://stream.chantefrance.com/cf-60",
+    "country": "France"
+  },
+  "60s.radio_italia_anni_60_trentino_alto_a": {
+    "url": "http://ice10.fluidstream.net/anni60tn.aac",
+    "country": "Italy"
+  },
+  "60s.rocafm_clasicos_caracas": {
+    "url": "http://protostar.shoutca.st:8370/",
+    "country": "Venezuela"
+  },
+  "60s.st_louis_classic_rock": {
+    "url": "http://74.208.89.18:8000/SLCR_highdef.mp3;",
+    "country": "USA"
+  },
+  "70s.181_fm_super_70s": {
+    "url": "https://listen.181fm.com/181-70s_128k.mp3",
+    "country": "USA"
+  },
+  "70s.italia_italia_70": {
+    "url": "https://icy.unitedradio.it/um020.mp3",
+    "country": "Italy"
+  },
+  "70s.laut_fm_1000_oldies": {
+    "url": "http://1000oldies.stream.laut.fm/1000oldies?t302=2018-01-16_15-40-29&uuid=37780fea-d865-4439-9a4a-66f3ec1715a0",
+    "country": "Germany"
+  },
+  "70s.my70sradio": {
+    "url": "http://usa14.fastcast4u.com:5132/stream",
+    "country": "USA"
+  },
+  "70s.virgin_radio_rock_70": {
+    "url": "http://icy.unitedradio.it/VirginRock70.mp3",
+    "country": "Italy"
+  },
+  "80s.1000_hits_80s": {
+    "url": "http://c2.auracast.net:8048/stream",
+    "country": "Spain"
+  },
+  "80s.100_radio_80": {
+    "url": "http://100radio-80.ice.infomaniak.ch/100radio-80-128.mp3",
+    "country": "France"
+  },
+  "80s.chante_france_80_s": {
+    "url": "http://stream1.chantefrance.com/cf-80",
+    "country": "France"
+  },
+  "80s.hard_rock_heaven": "http://hydra.cdnstream.com/1521_128",
+  "80s.heart_80s": {
+    "url": "https://media-ssl.musicradio.com/Heart80sMP3",
+    "country": "United Kingdom"
+  },
+  "80s.hits": "http://26433.live.streamtheworld.com/977_80_SC",
+  "80s.radio_80": {
+    "url": "http://str01.fluidstream.net:7020/;stream.mp3",
+    "country": "Italy"
+  },
+  "80s.somafm_underground_80s_128k_mp3": {
+    "url": "https://ice6.somafm.com/u80s-128-mp3",
+    "country": "USA"
+  },
+  "80s.virgin_radio_rock_80": {
+    "url": "http://icy.unitedradio.it/VirginRock80.mp3",
+    "country": "Italy"
+  },
+  "90s.heart_90s": {
+    "url": "https://media-ssl.musicradio.com/Heart90sMP3",
+    "country": "United Kingdom"
+  },
+  "90s.hits": "http://15113.live.streamtheworld.com/977_MIX_SC",
+  "90s.kiss_fm_100_6": {
+    "url": "http://live.radiokiss.gr/kissfm1006hq.mp3",
+    "country": "Greece"
+  },
+  "90s.nostalgie_new_york": {
+    "url": "http://c32.radioboss.fm:8139/stream",
+    "country": "USA"
+  },
+  "90s.radio_cumbia_90s": {
+    "url": "https://emiteradio.com/proxy/cumbia90s?mp=/stream",
+    "country": "Bolivia"
+  },
+  "90s.retro_r\u00e1di\u00f3": {
+    "url": "https://icast.connectmedia.hu/5001/live.mp3",
+    "country": "Hungary"
+  },
+  "90s.rmf_90s": {
+    "url": "http://31.192.216.7/90S",
+    "country": "Poland"
+  },
+  "90s.r\u00e1dio_disco_funk_br": {
+    "url": "http://streaming12.hstbr.net:8084/live",
+    "country": "Brazil"
+  },
+  "90s.sl\u00e1ger_fm": {
+    "url": "http://92.61.114.159:7812/slagerfm256.mp3",
+    "country": "Hungary"
+  },
+  "ambient.0_n_chillout_on_radio": {
+    "url": "https://0n-chillout.radionetz.de/0n-chillout.aac",
+    "country": "Germany"
+  },
+  "ambient.ambient_modern": "http://radio.stereoscenic.com/mod-h",
+  "ambient.enigmatic_3_magnetic_chillout": {
+    "url": "http://radio.enigmatic.su:8050/radio",
+    "country": "Russia"
+  },
+  "ambient.nature_radio_rain": {
+    "url": "https://maggie.torontocast.com:2020/stream/natureradiorain",
+    "country": "Canada"
+  },
+  "ambient.sleep": {
+    "url": "http://radio.stereoscenic.com/asp-h",
+    "country": "USA"
+  },
+  "ambient.somafm_drone_zone_128k_mp3": {
+    "url": "https://ice5.somafm.com/dronezone-128-mp3",
+    "country": "USA"
+  },
+  "ambient.somafm_groove_salad_128k_mp3": {
+    "url": "https://ice4.somafm.com/groovesalad-128-mp3",
+    "country": "USA"
+  },
+  "ambient.somafm_secret_agent_128k_mp3": {
+    "url": "https://ice6.somafm.com/secretagent-128-mp3",
+    "country": "USA"
+  },
+  "ambient.somafm_secret_agent_32k_aac": {
+    "url": "https://ice6.somafm.com/secretagent-32-aac",
+    "country": "USA"
+  },
+  "ambient.somafm_space_station_soma_128k_aac": {
+    "url": "https://ice6.somafm.com/spacestation-128-aac",
+    "country": "USA"
+  },
+  "ambient.total_instrumental": {
+    "url": "http://stream.laut.fm/total-instrumental",
+    "country": "Germany"
+  },
+  "atc.atlanta_tower": {
+    "url": "https://d.liveatc.net/katl_twr",
+    "country": "USA"
+  },
+  "atc.detroit_tower": {
+    "url": "https://d.liveatc.net/kdtw_twr",
+    "country": "USA"
+  },
+  "atc.dublin": {
+    "url": "https://d.liveatc.net/eidw8",
+    "country": "Ireland"
+  },
+  "atc.hong_kong": {
+    "url": "https://d.liveatc.net/vhhh5",
+    "country": "Hong Kong"
+  },
+  "atc.los_angeles": {
+    "url": "https://d.liveatc.net/klax4",
+    "country": "USA"
+  },
+  "atc.montreal_tower": {
+    "url": "https://d.liveatc.net/cyul_twr",
+    "country": "Canada"
+  },
+  "atc.new_york_jfk_departure": {
+    "url": "https://d.liveatc.net/kjfk_dep",
+    "country": "USA"
+  },
+  "atc.new_york_jfk_ground": {
+    "url": "https://d.liveatc.net/kjfk_gnd",
+    "country": "USA"
+  },
+  "atc.new_york_jfk_tower": {
+    "url": "https://d.liveatc.net/kjfk_twr",
+    "country": "USA"
+  },
+  "atc.newark_tower": {
+    "url": "https://d.liveatc.net/kewr_twr",
+    "country": "USA"
+  },
+  "atc.san_francisco_ground": {
+    "url": "https://d.liveatc.net/ksfo_gnd",
+    "country": "USA"
+  },
+  "atc.san_francisco_tower": {
+    "url": "https://d.liveatc.net/ksfo_twr",
+    "country": "USA"
+  },
+  "atc.tokyo_haneda_approach": {
+    "url": "https://d.liveatc.net/rjtt_app",
+    "country": "Japan"
+  },
+  "atc.tokyo_haneda_tower": {
+    "url": "https://d.liveatc.net/rjtt_twr",
+    "country": "Japan"
+  },
+  "atc.tokyo_narita_tower": {
+    "url": "https://d.liveatc.net/rjaa_twr",
+    "country": "Japan"
+  },
+  "blues.181_fm_true_blues": {
+    "url": "https://listen.181fm.com/181-blues_128k.mp3",
+    "country": "USA"
+  },
+  "blues.1_fm_blues_radio": {
+    "url": "http://strm112.1.fm/blues_mobile_mp3",
+    "country": "Switzerland"
+  },
+  "blues.70_80_90_vibrazioni_rock_radio": {
+    "url": "https://maggie.torontocast.com:2020/stream/vibrazionirockradio",
+    "country": "Canada"
+  },
   "blues.classic": "https://stream.laut.fm/bluesclub",
-  "classical.bbc3": "https://stream.live.vc.bbcmedia.co.uk/bbc_radio_three",
-  "classical.hindi_-_hits": "http://stream.zeno.fm/m38h4nmgxs8uv",
-  "classical.kbc": "http://stream.zeno.fm/ud2u96xst5quv",
-  "classical.mozart": "https://stream.live.vc.bbcmedia.co.uk/bbc_radio_three",
-  "classical.parsa": "http://parsa.icdndhcp.com:18000/stream",
-  "classical.piano": "https://live.musopen.org:8085/streamvbr0",
-  "classical.radio_art_-_baroque": "http://air.radioart.com/fBaroque.mp3",
-  "classical.super_radyo_dzbb": "http://stream.gmanews.tv/ioslive/livestream/chunklist.m3u8?wowzasessionid=693701106",
-  "classical.venice": "https://stream.virtualrmt.com/reteveneta",
-  "classical.vivid_bharti_": "https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8",
-  "classical.your_classical_-_relax": "http://relax.stream.publicradio.org/relax.mp3",
-  "country.977_country": "http://playerservices.streamtheworld.com/pls/977_COUNTRY.pls",
-  "dubstep.uk": "http://dubstep.fm:80/128kbps.mp3",
+  "blues.laut_fm_bluesrockcafe": {
+    "url": "http://stream.laut.fm/bluesrockcafe",
+    "country": "Germany"
+  },
+  "blues.louisiana_swamp_new_orleans_blues_ra": {
+    "url": "http://213.141.131.10:8004/louisianablues",
+    "country": "USA"
+  },
+  "blues.rdmix_classic_rock_70s_80s_90s": {
+    "url": "https://cast1.torontocast.com:4610/stream",
+    "country": "Canada"
+  },
+  "blues.wdcb_90_9_jazz_blues_chicago_il": {
+    "url": "http://wdcb-ice.streamguys.org/wdcb128",
+    "country": "USA"
+  },
+  "blues.wwoz_90_7_new_orleans_la": {
+    "url": "http://wwoz-sc.streamguys.com/wwoz-hi.mp3",
+    "country": "USA"
+  },
+  "chillout.0_n_smooth_jazz_on_radio": {
+    "url": "https://0n-smoothjazz.radionetz.de/0n-smoothjazz.aac",
+    "country": "Germany"
+  },
+  "chillout.1_fm_ibiza_chill_tropical": {
+    "url": "http://strm112.1.fm/ibizachill_mobile_mp3?aw_0_req.gdpr=true",
+    "country": "Switzerland"
+  },
+  "chillout.antenne_bayern_chillout": {
+    "url": "http://mp3channels.webradio.antenne.de/chillout",
+    "country": "Germany"
+  },
+  "chillout.chill_fm_romania": {
+    "url": "http://edge126.rdsnet.ro:84/profm/chillfm.mp3",
+    "country": "Romania"
+  },
+  "chillout.costa_del_mar_chill_out": {
+    "url": "http://stream.cdm-chillout.com:8020/stream-mp3-Chill",
+    "country": "Spain"
+  },
+  "chillout.luxury_lounge_late_night_deep_sleep": {
+    "url": "http://188.40.109.122:8000/ices3",
+    "country": "Russia"
+  },
+  "chillout.radio_art_chillout": {
+    "url": "http://air.radioart.com/fChillout.mp3",
+    "country": "Greece"
+  },
+  "chillout.smooth_chill": {
+    "url": "https://media-ssl.musicradio.com/ChillMP3",
+    "country": "United Kingdom"
+  },
+  "classical.bbc3": {
+    "url": "http://as-hls-ww-live.akamaized.net/pool_23461179/live/ww/bbc_radio_three/bbc_radio_three.isml/bbc_radio_three-audio%3d96000.norewind.m3u8",
+    "country": "United Kingdom"
+  },
+  "classical.beautiful_instrumentals": {
+    "url": "http://s3.voscast.com:10038/",
+    "country": "Mexico"
+  },
+  "classical.caltexmusic": {
+    "url": "http://n13.radiojar.com/cp13r2cpn3quv?rj-ttl=5&rj-tok=AAABeB5OHJQA07FIiDdZAZNHWw",
+    "country": "Iran"
+  },
+  "classical.classic_fm": {
+    "url": "http://media-ice.musicradio.com/ClassicFMMP3",
+    "country": "United Kingdom"
+  },
+  "classical.france_musique": {
+    "url": "http://direct.francemusique.fr/live/francemusique-midfi.mp3",
+    "country": "France"
+  },
+  "classical.kbc": {
+    "url": "http://stream.zeno.fm/ud2u96xst5quv",
+    "country": "Kenya"
+  },
+  "classical.mozart": {
+    "url": "http://streams.calmradio.com:7328/stream",
+    "country": "Canada"
+  },
+  "classical.parsa": {
+    "url": "http://parsa.icdndhcp.com:18000/stream",
+    "country": "Iran"
+  },
+  "classical.piano": {
+    "url": "http://streams.calmradio.com:1228/",
+    "country": "Canada"
+  },
+  "classical.radio_art_-_baroque": {
+    "url": "http://air.radioart.com/fBaroque.mp3",
+    "country": "Greece"
+  },
+  "classical.radiosimorgh_authentic_iranian_music": {
+    "url": "https://stream.zeno.fm/9svfnobkrxrvv",
+    "country": "Iran"
+  },
+  "classical.rai_radio_3": {
+    "url": "http://icestreaming.rai.it/3.mp3",
+    "country": "Italy"
+  },
+  "classical.rmf_classic": {
+    "url": "http://31.192.216.8/RMFCLASSIC48",
+    "country": "Poland"
+  },
+  "classical.vivid_bharti_": {
+    "url": "https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8",
+    "country": "India"
+  },
+  "classical.your_classical_-_relax": {
+    "url": "http://relax.stream.publicradio.org/relax.mp3",
+    "country": "USA"
+  },
+  "classical.\u0627\u0630\u0627\u0639\u0629_\u0627\u0644\u0642\u0631\u0622\u0646_\u0627\u0644\u0643\u0631\u064a\u0645": {
+    "url": "http://stream.radiojar.com/0tpy1h0kxtzuv",
+    "country": "Algeria"
+  },
+  "country.181_fm_90_s_country": {
+    "url": "https://listen.181fm.com/181-90scountry_128k.mp3",
+    "country": "USA"
+  },
+  "country.181_fm_kickin_country": {
+    "url": "http://listen.181fm.com/181-kickincountry_128k.mp3",
+    "country": "USA"
+  },
+  "country.2000_fm_country": {
+    "url": "http://bigrradio.cdnstream1.com/5103_128",
+    "country": "USA"
+  },
+  "country.977_country": {
+    "url": "http://24293.live.streamtheworld.com:80/977_COUNTRY_SC",
+    "country": "USA"
+  },
+  "country.country_108": {
+    "url": "http://tuner.country108.com/;",
+    "country": "Germany"
+  },
+  "country.country_radio": {
+    "url": "http://icecast2.play.cz:8000/country128aac",
+    "country": "Czech Republic"
+  },
+  "country.radio_caroline": {
+    "url": "http://78.129.202.200:8040/;",
+    "country": "United Kingdom"
+  },
+  "country.radio_country_live_new_york": {
+    "url": "https://streaming.radiostreamlive.com/radiocountrylive_devices",
+    "country": "USA"
+  },
+  "country.tori_live_8000": {
+    "url": "http://173.203.133.187:9700/;stream/1",
+    "country": "India"
+  },
+  "disco.1000_discohits": {
+    "url": "http://stream.laut.fm/1000discohits",
+    "country": "Germany"
+  },
+  "disco.1_fm_disco_ball_70_s_80_s_radio": {
+    "url": "http://strm112.1.fm/disco_mobile_mp3",
+    "country": "Switzerland"
+  },
+  "disco.80_exitos": {
+    "url": "https://80sexitos.stream.laut.fm/80sexitos",
+    "country": "Spain"
+  },
+  "disco.rmf_80s_disco": {
+    "url": "http://195.150.20.9/80SDISCO",
+    "country": "Poland"
+  },
+  "disco.superdj_radio": {
+    "url": "http://stream.diazol.hu:35150/autodj",
+    "country": "Hungary"
+  },
+  "disco.the_funky_channel": {
+    "url": "http://cast3.my-control-panel.com:8170/stream",
+    "country": "Belgium"
+  },
+  "drum_and_bass.bassdrive": {
+    "url": "http://ice.bassdrive.net/stream",
+    "country": "USA"
+  },
+  "drum_and_bass.brokenbeats": {
+    "url": "https://stream.brokenbeats.net/tune",
+    "country": "Ukraine"
+  },
+  "drum_and_bass.dnbradio_com_darkstep_channel_de_mir": {
+    "url": "http://trace.dnbradio.com:8000/dnbradio_darkstep.mp3",
+    "country": "Germany"
+  },
+  "drum_and_bass.radio_caprice_drum_n_bass_1": {
+    "url": "http://79.111.14.76:8002/drumbass",
+    "country": "Russia"
+  },
+  "drum_and_bass.radio_caprice_drum_n_bass_2": {
+    "url": "http://79.111.14.76:8000/drumbass",
+    "country": "Russia"
+  },
+  "drum_and_bass.uk_bass_radio": {
+    "url": "https://www.ukbassradio.com/stream",
+    "country": "United Kingdom"
+  },
+  "dub.dinamo_fm_locodyno": {
+    "url": "http://channels.dinamo.fm/locodyno-mp3",
+    "country": "T\u00fcrkiye"
+  },
+  "dub.dr_dick_s_dub_shack": {
+    "url": "http://streamer.radio.co/s0635c8b0d/listen?fbclid=IwAR16t5mC5UFT9Fp8pbWe0dvYn9VEI3FYJTogE5AJtUF3G1dJi38lwLgD9as",
+    "country": "Bermuda"
+  },
+  "dub.dubterrain": {
+    "url": "http://ic2255.c471.fast-serv.com/listen",
+    "country": "United Kingdom"
+  },
+  "dub.reggae_fr": {
+    "url": "https://listen.radioking.com/radio/50473/stream/87415",
+    "country": "France"
+  },
+  "dub.somafm_dub_step_beyond_128k_mp3": {
+    "url": "https://ice4.somafm.com/dubstep-128-mp3",
+    "country": "USA"
+  },
+  "dubstep.dnb_edm": {
+    "url": "https://edmdnb.com:448/radio/8000/radio.mp3",
+    "country": "USA"
+  },
+  "dubstep.hardbase_fm": {
+    "url": "http://mp3.stream.tb-group.fm/hb.mp3?",
+    "country": "Germany"
+  },
+  "dubstep.housetime_fm": "https://listen.housetime.fm/tunein-aac-hd-pls",
+  "dubstep.pulseedm_dance_music_radio": {
+    "url": "http://pulseedm.cdnstream1.com:8124/1373_128",
+    "country": "USA"
+  },
+  "dubstep.uk": {
+    "url": "http://stream.zeno.fm/s70bvdgqks8uv",
+    "country": "Spain"
+  },
   "electronic.dance_wave": "https://dancewave.online/dance.mp3",
-  "electronic.evosonic_radio": "https://s4.radio.co/s136f5e1c3/listen",
+  "electronic.evosonic_radio": {
+    "url": "https://stream.evosonic.de/",
+    "country": "Germany"
+  },
+  "electronic.frisky": {
+    "url": "http://stream2.friskyradio.com/frisky_mp3_hi",
+    "country": "USA"
+  },
+  "electronic.ibiza_global_radio": {
+    "url": "http://ibizaglobalradio.streaming-pro.com:8024/",
+    "country": "Spain"
+  },
+  "electronic.intense_radio_we_love_dance_256k": {
+    "url": "https://secure.live-streams.nl/main",
+    "country": "Netherlands"
+  },
+  "electronic.kissfm_deep": {
+    "url": "http://online.kissfm.ua/KissFM_Deep_Live",
+    "country": "Ukraine"
+  },
   "electronic.lofi": "http://stream.zeno.fm/f3wvbbqmdg8uv",
-  "electronic.radio_record_00s": "https://radiorecord.hostingradio.ru/200096.aacp",
-  "electronic.techno": "http://stream.techno.fm/radio.mp3",
-  "house.deep": "http://stream.house-radio.com:8000/main",
-  "jazz.101_smooth_jazz": "http://www.101smoothjazz.com/101-smoothjazz.m3u",
-  "jazz.2mbs_fine_music_sydney": "https://fmfm.org.au:8001/2MBSFineMusicSydney.MP3",
-  "jazz.abc_jazz_hls": "https://mediaserviceslive.akamaized.net/hls/live/2038319/abcjazz/index.m3u8",
-  "jazz.antena_1_s\u00e3o_paulo_sp_zyd823_9": "http://antena1.newradio.it/stream?ext=.mp3",
-  "jazz.deep_house_lounge": "http://198.15.94.34:8006/stream",
-  "jazz.neworleans": "https://stream.revma.ihrhls.com/zc6950",
-  "jazz.paris": "https://jazzradio.ice.infomaniak.ch/jazzradio-high.mp3",
-  "jazz.smoothjazz": "https://fastcast4u.com/radio/radiart",
-  "jazz.swiss": "http://stream.srg-ssr.ch/m/rsj/mp3_128",
-  "news.akaboozi_fm_879": "http://162.244.80.52:8732/stream.mp3",
-  "news.bbc": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
-  "news.bbc_radio_4": "http://as-hls-ww-live.akamaized.net/pool_904/live/ww/bbc_radio_fourfm/bbc_radio_fourfm.isml/bbc_radio_fourfm-audio=320000.m3u8",
-  "news.bbc_world_service": "http://a.files.bbci.co.uk/media/live/manifesto/audio/simulcast/hls/nonuk/sbr_low/ak/bbc_world_service.m3u8",
-  "news.cadena_ser_espa\u00f1a": "http://playerservices.streamtheworld.com/api/livestream-redirect/CADENASER.mp3",
-  "news.cnn": "https://tunein.cdnstream1.com/2868_96.mp3",
-  "news.cnr-1_\u4e2d\u56fd\u4e4b\u58f0": "http://zbbf2.ahbztv.com/live/4f3.m3u8",
-  "news.cnr-2_\u7ecf\u6d4e\u4e4b\u58f0": "http://ngcdn002.cnr.cn/live/jjzs/index.m3u8",
-  "news.deutschlandfunk_mp3_128k": "http://st01.dlf.de/dlf/01/128/mp3/stream.mp3",
-  "news.fox_news": "https://247preview.foxnews.com/hls/live/2020027/fncv3preview/primary.m3u8",
-  "news.inforadio": "http://www.inforadio.de/live.m3u",
-  "news.kontrafunk": "http://s5.radio.co/sca4082ebb/listen",
-  "news.npr": "https://npr-ice.streamguys1.com/live.mp3",
-  "news.radio_liberta": "http://onair15.xdevel.com:8258/;stream.aac",
-  "news.rai_radio_1": "http://icestreaming.rai.it/1.mp3",
-  "news.rfi_afrique": "http://live02.rfi.fr/rfiafrique-64.mp3",
-  "news.rne": "https://rtvelivestream.akamaized.net/rtvesec/rne/rne_r1_main.m3u8?idasset=1712486",
-  "news.wdr_5": "http://wdr-wdr5-live.icecast.wdr.de/wdr/wdr5/live/mp3/128/stream.mp3",
-  "news.\u0440\u0430\u0434\u0438\u043e_\u043a\u043e\u043c\u0441\u043e\u043c\u043e\u043b\u044c\u0441\u043a\u0430\u044f_\u043f\u0440\u0430\u0432\u0434\u0430__\u043a\u043f": "http://kpradio.hostingradio.ru:8000/russia.radiokp128.mp3",
-  "news.\u0441\u043e\u043b\u043e\u0432\u044c\u0451\u0432_live": "https://solovievfm.hostingradio.ru/solovievfm128.aacp",
-  "news.\u51e4\u51f0\u536b\u89c6\u8d44\u8baf\u53f0": "http://playtv-live.ifeng.com/live/06OLEEWQKN4_audio.m3u8",
-  "news.\u56fd\u9645\u65b0\u95fb": "https://lhttp.qtfm.cn/live/20500172/64k.mp3",
+  "electronic.los_40_dance": {
+    "url": "http://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_DANCE_SC",
+    "country": "Spain"
+  },
+  "electronic.mixadance_fm": {
+    "url": "https://stream.mixadance.fm/mixadance",
+    "country": "Russia"
+  },
+  "electronic.orbital": {
+    "url": "http://centova.radios.pt:8401/;",
+    "country": "Portugal"
+  },
+  "electronic.radio_meuh": {
+    "url": "http://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3",
+    "country": "France"
+  },
+  "electronic.radio_record_00s": {
+    "url": "https://radiorecord.hostingradio.ru/200096.aacp",
+    "country": "Russia"
+  },
+  "electronic.techno": {
+    "url": "http://stream.techno.fm/radio.mp3",
+    "country": "United Kingdom"
+  },
+  "electronic.tmm_2": {
+    "url": "https://listen-msmn.sharp-stream.com/nme2.mp3",
+    "country": "United Kingdom"
+  },
+  "electronic.trancebase_fm_aac_hd_256k": {
+    "url": "http://listen.trancebase.fm/tunein-aac-hd-pls",
+    "country": "Germany"
+  },
+  "experimental.ebm": {
+    "url": "https://stream.laut.fm/ebm",
+    "country": "Germany"
+  },
+  "experimental.fluid_radio": "http://uk4-vn.webcast-server.net:9270/",
+  "experimental.neu_radio": {
+    "url": "https://nr9.newradio.it/proxy/ebaruffa?mp=/stream",
+    "country": "Italy"
+  },
+  "experimental.polushon": "https://whsh4u-clients.com:18323/proxy/ndhfnbqx?mp=/stream",
+  "experimental.resonance_extra": {
+    "url": "http://stream.resonance.fm:8000/resonance-extra",
+    "country": "United Kingdom"
+  },
+  "experimental.resonance_fm_104_4_london": {
+    "url": "http://stream.resonance.fm:8000/resonance",
+    "country": "United Kingdom"
+  },
+  "experimental.somafm_mission_control_128k_mp3": {
+    "url": "https://ice2.somafm.com/missioncontrol-128-mp3",
+    "country": "USA"
+  },
+  "experimental.somafm_sf_10_33_128k_mp3": {
+    "url": "https://ice6.somafm.com/sf1033-128-mp3",
+    "country": "USA"
+  },
+  "flamenco.energ\u00eda_flamenca": {
+    "url": "https://axarquia.emisiononline.es/radio/8020/radio.mp3",
+    "country": "Spain"
+  },
+  "flamenco.onda_sevilla_radio": {
+    "url": "https://streaming2.elitecomunicacion.es:8630/stream?type=.mp3",
+    "country": "Spain"
+  },
+  "flamenco.radio_art_flamenco": {
+    "url": "http://air.radioart.com/fFlamenco.mp3",
+    "country": "Greece"
+  },
+  "flamenco.radio_sevillanas": {
+    "url": "http://radio.wesped.com:8000/stream",
+    "country": "Spain"
+  },
+  "folk.ankara_havalari": {
+    "url": "http://37.247.98.8/stream/30/;",
+    "country": "T\u00fcrkiye"
+  },
+  "folk.extra_fm": {
+    "url": "http://streams.extrafm.hr:8110/;",
+    "country": "Croatia"
+  },
+  "folk.fm_100_pakistan": {
+    "url": "http://162.244.80.118:4900/;stream.mp3",
+    "country": "Pakistan"
+  },
+  "folk.radio_armisa": {
+    "url": "https://onair.armisa.it/listen/armisa/radio.mp3",
+    "country": "Italy"
+  },
+  "folk.radio_banovina": {
+    "url": "http://stream1.radio-banovina.hr:8008/;",
+    "country": "Croatia"
+  },
+  "folk.radyo_\u015firan": {
+    "url": "https://live.radyositesihazir.com/8078/stream",
+    "country": "T\u00fcrkiye"
+  },
+  "funk.0_n_60s_on_radio": {
+    "url": "https://0n-60s.radionetz.de/0n-60s.mp3",
+    "country": "Germany"
+  },
+  "funk.54_funk_soul_dance_laut_fm": {
+    "url": "http://54-funk-soul-dance.stream.laut.fm/54-funk-soul-dance",
+    "country": "Germany"
+  },
+  "funk.70s_80s_disco_funk_modernsoul_boogie": {
+    "url": "https://discofunk.streamingmedia.it/usa",
+    "country": "USA"
+  },
+  "funk.alternative_radio": {
+    "url": "https://www.radioking.com/play/alternative-radio-1",
+    "country": "France"
+  },
+  "funk.funky_radio_only_funk_music_60_s_70": {
+    "url": "https://funkyradio.streamingmedia.it/audio.aac",
+    "country": "USA"
+  },
+  "funk.rmc_disco_funk": {
+    "url": "http://edge.radiomontecarlo.net/rmcweb025",
+    "country": "Italy"
+  },
+  "hiphop.0_n_indie_on_radio": {
+    "url": "https://0n-indie.radionetz.de/0n-indie.mp3",
+    "country": "Germany"
+  },
+  "hiphop.100_acid_jazz": {
+    "url": "https://mpc1.mediacp.eu:8356/stream",
+    "country": "Canada"
+  },
+  "hiphop.all_underground_hip_hop_radio": {
+    "url": "http://stream.radiojar.com/c1912tk5rtzuv",
+    "country": "USA"
+  },
+  "hiphop.deutschrap": {
+    "url": "http://deutschrap.stream.laut.fm/deutschrap?uuid=233e7667-b6c5-9cd2-ba2c-9c910f6dda3f&t302=2026-12-13_21-32-19",
+    "country": "Germany"
+  },
+  "hiphop.gotradio_hip_hop_stop": {
+    "url": "http://pureplay.cdnstream1.com/6041_128.mp3",
+    "country": "USA"
+  },
+  "hiphop.rap_hip_hop": {
+    "url": "http://185.32.188.17:8097/stream",
+    "country": "Portugal"
+  },
+  "hiphop.top_urbano": {
+    "url": "https://radio.dominiserver.com/proxy/topurbano?mp=/stream",
+    "country": "Dominican Republic"
+  },
+  "hiphop.virgin_radio_romania": {
+    "url": "https://astreaming.edi.ro:8443/VirginRadio_aac",
+    "country": "Romania"
+  },
+  "house.costa_del_mar_deep_house": {
+    "url": "http://stream.cdm-chillout.com:8012/stream-mp3-Deep",
+    "country": "Spain"
+  },
+  "house.danceradiouk_dance_uk": {
+    "url": "http://uk2.internet-radio.com:8024/stream",
+    "country": "United Kingdom"
+  },
+  "house.deep": {
+    "url": "http://strm112.1.fm/deephouse_mobile_mp3",
+    "country": "Switzerland"
+  },
+  "house.deep_in_radio": {
+    "url": "http://s3.viastreaming.net:8525/",
+    "country": "Portugal"
+  },
+  "house.italia_dance_music": {
+    "url": "http://sr2.inmystream.info:8032/stream",
+    "country": "Italy"
+  },
+  "house.naxi_radio_house": {
+    "url": "http://naxidigital-house128.streaming.rs:8000/;stream.nsv",
+    "country": "Serbia"
+  },
+  "house.nova": {
+    "url": "http://stream.metacast.eu/nova.ogg",
+    "country": "Bulgaria"
+  },
+  "house.radioparty_pl_house_party": {
+    "url": "http://house.radioparty.pl:8010/",
+    "country": "Poland"
+  },
+  "house.slam": {
+    "url": "http://stream.slam.nl/slam",
+    "country": "Netherlands"
+  },
+  "indie.80s_forever_we_keep_the_80s_alive": {
+    "url": "https://premium.shoutcastsolutions.com/radio/8050/256.mp3",
+    "country": "Switzerland"
+  },
+  "indie.indie_x_fm": {
+    "url": "http://kathy.torontocast.com:2690/stream",
+    "country": "USA"
+  },
+  "indie.oxygen_indie": {
+    "url": "https://oxygenmusic.hu:8443/oxygenindie",
+    "country": "Hungary"
+  },
+  "indie.radio_x": {
+    "url": "http://media-the.musicradio.com/RadioXUK",
+    "country": "United Kingdom"
+  },
+  "indie.somafm_indie_pop_rocks_128k_aac": {
+    "url": "https://ice6.somafm.com/indiepop-128-aac",
+    "country": "USA"
+  },
+  "indie.somafm_poptron_128k_mp3": {
+    "url": "https://ice2.somafm.com/poptron-128-mp3",
+    "country": "USA"
+  },
+  "indie.the_independent_fm": {
+    "url": "https://listen.radioking.com/radio/293701/stream/340084",
+    "country": "USA"
+  },
+  "indie.tmm_1": {
+    "url": "https://listen-msmn.sharp-stream.com/nme1.mp3",
+    "country": "United Kingdom"
+  },
+  "jazz.101_smooth_jazz": {
+    "url": "http://jking.cdnstream1.com/b22139_128mp3",
+    "country": "USA"
+  },
+  "jazz.2mbs_fine_music_sydney": {
+    "url": "https://radio12.shoutcast.net.au:2020/stream/2MBS-ICE",
+    "country": "Australia"
+  },
+  "jazz.977_smooth_jazz": {
+    "url": "http://15693.live.streamtheworld.com/977_SMOOJAZZ_SC",
+    "country": "USA"
+  },
+  "jazz.abc_jazz_hls": {
+    "url": "https://mediaserviceslive.akamaized.net/hls/live/2038319/abcjazz/index.m3u8",
+    "country": "Australia"
+  },
+  "jazz.anon_fm": {
+    "url": "https://icecast.anon.fm/radio",
+    "country": "Russia"
+  },
+  "jazz.antena_1_rio_de_janeiro_rj_zyd_463_1": {
+    "url": "http://a1rj.streams.com.br:7801/sm",
+    "country": "Brazil"
+  },
+  "jazz.antena_1_s\u00e3o_paulo_sp_zyd823_9": {
+    "url": "http://antena1.newradio.it/stream?ext=.mp3",
+    "country": "Brazil"
+  },
+  "jazz.classic_vinyl_hd_opus": {
+    "url": "https://icecast.walmradio.com:8443/classic_opus",
+    "country": "USA"
+  },
+  "jazz.deep_house_lounge": {
+    "url": "https://icecast.walmradio.com:8443/classic",
+    "country": "USA"
+  },
+  "jazz.fip_jazz": {
+    "url": "http://icecast.radiofrance.fr/fipjazz-hifi.aac",
+    "country": "France"
+  },
+  "jazz.jazz_london_radio": {
+    "url": "http://radio.canstream.co.uk:8075/live.mp3",
+    "country": "United Kingdom"
+  },
+  "jazz.jazz_lounge": {
+    "url": "http://eu8.fastcast4u.com:5068/;",
+    "country": "Malaysia"
+  },
+  "jazz.jazz_radio_only_women": {
+    "url": "http://jazz-wr16.ice.infomaniak.ch/jazz-wr16-128.mp3",
+    "country": "France"
+  },
+  "jazz.jazz_sakura_asia_dream_radio": {
+    "url": "http://kathy.torontocast.com:3330/stream/1/?esPlayer&cb=82181.mp3",
+    "country": "Japan"
+  },
+  "jazz.neworleans": {
+    "url": "https://stream.revma.ihrhls.com/zc6950",
+    "country": "USA"
+  },
+  "jazz.paris": {
+    "url": "https://jazzradio.ice.infomaniak.ch/jazzradio-high.mp3",
+    "country": "France"
+  },
+  "jazz.smooth_jazz_24_7": "http://jking.cdnstream1.com/b75154_128mp3",
+  "jazz.smoothjazz": {
+    "url": "http://jking.cdnstream1.com/b22139_128mp3",
+    "country": "USA"
+  },
+  "jazz.swiss": {
+    "url": "http://stream.srg-ssr.ch/m/rsj/mp3_128",
+    "country": "Switzerland"
+  },
+  "latin.1_fm_cafe_radio": {
+    "url": "http://strm112.1.fm/caferadio_mobile_mp3",
+    "country": "Switzerland"
+  },
+  "latin.candela_est\u00e9reo_bogot\u00e1_hjpu_101_9": {
+    "url": "http://26573.live.streamtheworld.com:3690/CANDELAESTEREO_SC",
+    "country": "Colombia"
+  },
+  "latin.chocolate_fm": {
+    "url": "http://streaming5.elitecomunicacion.es:8082/live.mp3",
+    "country": "Spain"
+  },
+  "latin.chocolate_fm_calidad_m\u00f3vil_low_bandw": {
+    "url": "http://streaming5.elitecomunicacion.es:8082/live32.aac",
+    "country": "Spain"
+  },
+  "latin.latina": {
+    "url": "http://start-latina.ice.infomaniak.ch/start-latina-high.mp3",
+    "country": "France"
+  },
+  "latin.latina_reggaeton": {
+    "url": "http://latinareggaeton.ice.infomaniak.ch/latinareggaeton.mp3",
+    "country": "France"
+  },
+  "latin.latina_salsa": {
+    "url": "http://latinasalsa.ice.infomaniak.ch/latinasalsa.mp3",
+    "country": "France"
+  },
+  "latin.radio_bachata": {
+    "url": "http://perseus.shoutca.st:8312/;stream/1",
+    "country": "Dominican Republic"
+  },
+  "lofi.france_info_lofi": {
+    "url": "http://direct.franceinfo.fr/live/franceinfo-lofi.mp3",
+    "country": "France"
+  },
+  "lofi.lofi_24_7": {
+    "url": "http://usa9.fastcast4u.com/proxy/jamz?mp=/1",
+    "country": "USA"
+  },
+  "lofi.moe_lofi": {
+    "url": "http://stream.zeno.fm/3u1qndyk8rhvv",
+    "country": "United Kingdom"
+  },
+  "lofi.nightwave_plaza_mp3_182": "http://radio.plaza.one/mp3",
+  "lofi.nightwave_plaza_opus_96": {
+    "url": "http://radio.plaza.one/opus",
+    "country": "Japan"
+  },
+  "lofi.reyfm_lofi": {
+    "url": "https://listen.reyfm.de/lofi_320kbps.mp3",
+    "country": "Germany"
+  },
+  "metal.100_greatest_heavy_metal": {
+    "url": "https://cast1.torontocast.com:4660/stream",
+    "country": "Canada"
+  },
+  "metal.181_fm_80_s_hairband": {
+    "url": "http://listen.181fm.com/181-hairband_128k.mp3",
+    "country": "USA"
+  },
+  "metal.1_fm_high_voltage_radio": {
+    "url": "http://strm112.1.fm/highvoltage_mobile_mp3",
+    "country": "Switzerland"
+  },
+  "metal.crucial_velocity_radio": {
+    "url": "http://ais-sa2.cdnstream1.com/1369_128",
+    "country": "Moldova"
+  },
+  "metal.la_grosse_radio_m\u00e9tal": {
+    "url": "http://hd.lagrosseradio.info/lagrosseradio-metal-192.mp3",
+    "country": "France"
+  },
+  "metal.megarock_radio_320k": {
+    "url": "https://stream3.megarockradio.net:80/",
+    "country": "USA"
+  },
+  "metal.radi\u00f3nica_hjym_99_1_bogot\u00e1_rtvc": {
+    "url": "http://shoutcast.rtvc.gov.co:8010/;",
+    "country": "Colombia"
+  },
+  "metal.ultra_dark_radio": {
+    "url": "http://stream.laut.fm/ultradarkradio",
+    "country": "Germany"
+  },
+  "morse.15_wpm": {
+    "url": "https://stream.morseops.com/15wpm.mp3",
+    "country": "USA"
+  },
+  "morse.20_wpm": {
+    "url": "https://stream.morseops.com/20wpm.mp3",
+    "country": "USA"
+  },
+  "morse.25_wpm": {
+    "url": "https://stream.morseops.com/25wpm.mp3",
+    "country": "USA"
+  },
+  "morse.30_wpm": {
+    "url": "https://stream.morseops.com/30wpm.mp3",
+    "country": "USA"
+  },
+  "news.akaboozi_fm_879": {
+    "url": "http://162.244.80.52:8732/stream.mp3",
+    "country": "Uganda"
+  },
+  "news.bbc": {
+    "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+    "country": "United Kingdom"
+  },
+  "news.bbc_radio_4": {
+    "url": "http://as-hls-ww-live.akamaized.net/pool_55057080/live/ww/bbc_radio_fourfm/bbc_radio_fourfm.isml/bbc_radio_fourfm-audio%3d96000.norewind.m3u8",
+    "country": "United Kingdom"
+  },
+  "news.bbc_world_service": {
+    "url": "http://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+    "country": "United Kingdom"
+  },
+  "news.cadena_ser_espa\u00f1a": {
+    "url": "http://playerservices.streamtheworld.com/api/livestream-redirect/CADENASER.mp3",
+    "country": "Spain"
+  },
+  "news.cnn": {
+    "url": "https://tunein.cdnstream1.com/2868_96.mp3",
+    "country": "Australia"
+  },
+  "news.cnr-1_\u4e2d\u56fd\u4e4b\u58f0": {
+    "url": "https://lhttp.qtfm.cn/live/15318317/64k.mp3",
+    "country": "China"
+  },
+  "news.cnr-2_\u7ecf\u6d4e\u4e4b\u58f0": {
+    "url": "http://ngcdn002.cnr.cn/live/jjzs/index.m3u8",
+    "country": "Hong Kong"
+  },
+  "news.deutschlandfunk_mp3_128k": {
+    "url": "http://st01.dlf.de/dlf/01/128/mp3/stream.mp3",
+    "country": "Germany"
+  },
+  "news.fox_news": {
+    "url": "https://live.amperwave.net/direct/foxnewsradio-foxnewsradioaac-imc?source=fnr.web",
+    "country": "USA"
+  },
+  "news.inforadio": {
+    "url": "http://dispatcher.rndfnk.com/rbb/inforadio/live/mp3/mid",
+    "country": "USA"
+  },
+  "news.kontrafunk": {
+    "url": "http://s5.radio.co/sca4082ebb/listen",
+    "country": "Germany"
+  },
+  "news.nbc_news_radio": {
+    "url": "http://stream.revma.ihrhls.com/zc6043",
+    "country": "USA"
+  },
+  "news.npr": {
+    "url": "https://npr-ice.streamguys1.com/live.mp3",
+    "country": "American Samoa"
+  },
+  "news.npr_24_hour_program_stream": {
+    "url": "http://npr-ice.streamguys1.com/live.mp3",
+    "country": "USA"
+  },
+  "news.radio_liberta": {
+    "url": "http://onair15.xdevel.com:8258/;stream.aac",
+    "country": "Italy"
+  },
+  "news.radio_romania_actualit\u0103\u021bi": {
+    "url": "http://89.238.227.6:8006/;",
+    "country": "Romania"
+  },
+  "news.rai_radio_1": {
+    "url": "http://icestreaming.rai.it/1.mp3",
+    "country": "Italy"
+  },
+  "news.rfe_rl_radio_farda": {
+    "url": "http://rfe21.akacast.akamaistream.net/7/751/437779/v1/ibb.akacast.akamaistream.net/rfe21",
+    "country": "Czech Republic"
+  },
+  "news.rfi_afrique": {
+    "url": "https://rfiafrique64k.ice.infomaniak.ch/rfiafrique-64.mp3",
+    "country": "France"
+  },
+  "news.rne": {
+    "url": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r1_main.m3u8",
+    "country": "Spain"
+  },
+  "news.wdr_5": {
+    "url": "http://wdr-wdr5-live.icecast.wdr.de/wdr/wdr5/live/mp3/128/stream.mp3",
+    "country": "Germany"
+  },
+  "news.\u0440\u0430\u0434\u0438\u043e_\u043a\u043e\u043c\u0441\u043e\u043c\u043e\u043b\u044c\u0441\u043a\u0430\u044f_\u043f\u0440\u0430\u0432\u0434\u0430__\u043a\u043f": {
+    "url": "http://kpradio.hostingradio.ru:8000/russia.radiokp128.mp3",
+    "country": "Russia"
+  },
+  "news.\u0440\u0430\u0434\u0438\u043e_\u043c\u0430\u044f\u043a_radio_mayak": {
+    "url": "http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_192kbps",
+    "country": "Russia"
+  },
+  "news.\u0440\u0430\u0434\u0438\u043e_\u043d\u0432": {
+    "url": "http://91.218.212.84:8000/radionv.mp3",
+    "country": "Ukraine"
+  },
+  "news.\u0441\u043e\u043b\u043e\u0432\u044c\u0451\u0432_live": {
+    "url": "https://solovievfm.hostingradio.ru/solovievfm128.aacp",
+    "country": "Russia"
+  },
+  "news.\u51e4\u51f0\u536b\u89c6\u8d44\u8baf\u53f0": {
+    "url": "http://playtv-live.ifeng.com/live/06OLEEWQKN4_audio.m3u8",
+    "country": "Hong Kong"
+  },
   "news.\u65b0\u95fb\u542c\u5929\u4e0b": "https://lhttp.qtfm.cn/live/20500169/64k.mp3",
-  "news.\u81ea\u7531\u4e9a\u6d32": "https://rfa-ingest.akamaized.net/hls/live/2040699/RFA_AUDIO_LIVE1/master.m3u8",
-  "other.1046_rtl_best_of_black": "http://stream.104.6rtl.com/rtl-black/mp3-128/radio-browser.info/",
-  "other.15-tizi-ouzou": "https://webradio.tda.dz/TiziOuzou_64K.mp3",
-  "other.80s80s": "http://streams.80s80s.de/web/mp3-192/streams.80s80s.de/",
-  "other.977_80s": "http://playerservices.streamtheworld.com/pls/977_80.pls",
-  "other.977_hitz": "http://playerservices.streamtheworld.com/pls/977_HITS.pls",
-  "other.987_mutundwe_christian_fellows": "https://streams.radio.co/s79fbbb432/listen",
+  "oldies.0_n_70s_on_radio": {
+    "url": "https://0n-70s.radionetz.de/0n-70s.mp3",
+    "country": "Germany"
+  },
+  "oldies.977_oldies": {
+    "url": "http://26433.live.streamtheworld.com:3690/977_OLDIES_SC",
+    "country": "USA"
+  },
+  "oldies.gold": {
+    "url": "https://media-ssl.musicradio.com/GoldMP3",
+    "country": "United Kingdom"
+  },
+  "oldies.goldfm": {
+    "url": "http://80.86.106.110:8002/",
+    "country": "Romania"
+  },
+  "oldies.goldy_mukesh": {
+    "url": "https://stream.zeno.fm/t39watus1p8uv",
+    "country": "India"
+  },
+  "oldies.universal_ciudad_de_m\u00e9xico_88_1_fm_x": {
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/XERED_AMAAC.aac",
+    "country": "Mexico"
+  },
+  "other.1046_rtl_best_of_black": {
+    "url": "http://stream.104.6rtl.com/rtl-black/mp3-128/radio-browser.info/",
+    "country": "Germany"
+  },
+  "other.80s80s": {
+    "url": "http://streams.80s80s.de/web/mp3-192/streams.80s80s.de/",
+    "country": "Germany"
+  },
+  "other.977_80s": {
+    "url": "http://17573.live.streamtheworld.com:80/977_80_SC",
+    "country": "USA"
+  },
+  "other.977_hitz": {
+    "url": "http://18853.live.streamtheworld.com:80/977_HITS_SC",
+    "country": "USA"
+  },
   "other.a9radio": "https://a9radio1-a9media.radioca.st/stream",
-  "other.actitud_1009": "https://ss.redradios.net:8002/stream?type=.mp3",
-  "other.afro_fm_1053": "https://stream.zenolive.com/t5td4ky6hkeuv.aac",
-  "other.anuradha_paudwal_radio": "http://stream.zeno.fm/4dy8k3zqu98uv",
-  "other.baladas_rom\u00e1nticas": "http://stream.zeno.fm/unns06sxtfeuv",
-  "other.bollywood_gaane_purane": "https://stream.zeno.fm/6n6ewddtad0uv",
-  "other.bombo_radyo_iloilo": "https://stream.zenolive.com/gzudz59nz9duv",
-  "other.cctv-13\u65b0\u95fb\u4f34\u97f3": "https://piccpndali.v.myalicdn.com/audio/cctv13_2.m3u8",
-  "other.cctv-8\u7535\u89c6\u5267\u4f34\u97f3": "https://piccpndali.v.myalicdn.com/audio/cctv8_2.m3u8",
-  "other.ch\u00e9rie_fm": "http://185.52.127.163/fr/30201/mp3_128.mp3?origine=tune-in-radio",
-  "other.ch\u00e9rie_fm_frenchy": "https://scdn.nrjaudio.fm/adwz1/fr/30213/aac_64.mp3",
-  "other.cope_directo_2": "https://flucast07-o-cloud.flumotion.com/cope/net2.mp3",
-  "other.dfm_russian_dance": "https://dfm-dfmrusdance.hostingradio.ru/dfmrusdance96.aacp?0.9987259013359274",
-  "other.dzmm": "http://provisioning.streamtheworld.com/pls/DZMM.pls",
-  "other.dzrh": "https://a4.asurahosting.com:6540/radio.mp3",
-  "other.easy_rock_manila": "https://22243.live.streamtheworld.com/EASYROCK_MNL.mp3",
-  "other.ethio_fm_1078": "https://stream.zeno.fm/72y045deqeruv",
-  "other.fip": "http://icecast.radiofrance.fr/fip-hifi.aac",
-  "other.france_culture": "http://icecast.radiofrance.fr/franceculture-hifi.aac",
-  "other.france_info": "http://direct.franceinfo.fr/live/franceinfo-midfi.mp3",
-  "other.france_inter": "http://direct.franceinter.fr/live/franceinter-hifi.aac",
-  "other.france_musique": "http://icecast.radiofrance.fr/francemusique-hifi.aac",
-  "other.galaxy_fm_-_kampala_-_1002_fm_": "http://stream.radio.co/s1ef6287cc/listen",
+  "other.actitud_1009": {
+    "url": "https://ss.redradios.net:8002/stream?type=.mp3",
+    "country": "Guatemala"
+  },
+  "other.bollywood_gaane_purane": {
+    "url": "https://stream.zeno.fm/6n6ewddtad0uv",
+    "country": "India"
+  },
+  "other.bombo_radyo_iloilo": {
+    "url": "https://stream.zenolive.com/gzudz59nz9duv",
+    "country": "Philippines"
+  },
+  "other.cctv-13\u65b0\u95fb\u4f34\u97f3": {
+    "url": "https://piccpndali.v.myalicdn.com/audio/cctv13_2.m3u8",
+    "country": "China"
+  },
+  "other.cctv-8\u7535\u89c6\u5267\u4f34\u97f3": {
+    "url": "https://piccpndali.v.myalicdn.com/audio/cctv8_2.m3u8",
+    "country": "China"
+  },
+  "other.ch\u00e9rie_fm": {
+    "url": "https://streaming.nrjaudio.fm/ou2n2epw5hs7",
+    "country": "France"
+  },
+  "other.cope_directo_2": {
+    "url": "https://flucast07-o-cloud.flumotion.com/cope/net2.mp3",
+    "country": "Spain"
+  },
+  "other.dfm_russian_dance": {
+    "url": "https://dfm-dfmrusdance.hostingradio.ru/dfmrusdance96.aacp?0.9987259013359274",
+    "country": "Russia"
+  },
+  "other.dzmm": {
+    "url": "http://209.126.124.126:8852/stream",
+    "country": "Philippines"
+  },
+  "other.dzrh": {
+    "url": "https://azura.dzrh.com.ph/listen/dzrh_manila/radio.mp3",
+    "country": "Philippines"
+  },
+  "other.easy_rock_manila": {
+    "url": "http://easyrockcebu.radioca.st:8219/stream",
+    "country": "Philippines"
+  },
+  "other.ethio_fm_1078": {
+    "url": "https://stream.zeno.fm/72y045deqeruv",
+    "country": "Ethiopia"
+  },
+  "other.fip": {
+    "url": "http://icecast.radiofrance.fr/fip-hifi.aac",
+    "country": "France"
+  },
+  "other.france_culture": {
+    "url": "http://icecast.radiofrance.fr/franceculture-hifi.aac",
+    "country": "France"
+  },
+  "other.france_info": {
+    "url": "http://direct.franceinfo.fr/live/franceinfo-midfi.mp3",
+    "country": "France"
+  },
+  "other.france_inter": {
+    "url": "http://direct.franceinter.fr/live/franceinter-hifi.aac",
+    "country": "France"
+  },
+  "other.france_musique": {
+    "url": "http://icecast.radiofrance.fr/francemusique-hifi.aac",
+    "country": "France"
+  },
   "other.hitradio": "http://hitradio-maroc.ice.infomaniak.ch/hitradio-maroc-128.mp3",
-  "other.hum_fm_1062": "https://server.mediacast4u.stream/8002/stream",
-  "other.i_love_party_hard": "http://stream07.iloveradio.de/iloveradio14.mp3",
-  "other.i_love_p\u00e9cs_r\u00e1di\u00f3": "http://radio.ilovepecs.hu:8200/ilp.mp3",
-  "other.infopico_radio_999_-_general_p": "https://streaming3.locucionar.com/proxy/infopico999?mp=%2Fstream",
-  "other.iran_international_https_strea": "https://stream.radiojar.com/iintl_c",
-  "other.irib_ava": "http://s1.cdn1.iranseda.ir:1935/liveedge/radio-nama-ava/playlist.m3u8",
-  "other.irib_payam": "http://s1.cdn1.iranseda.ir:1935/liveedge/radio-payam/playlist.m3u8",
-  "other.jazz24": "https://live.wostreaming.net/direct/ppm-jazz24aac-ibc1",
-  "other.kumar_sanu_radio_": "https://stream-26.zeno.fm/70nen96vgs8uv",
-  "other.love_radio_manila": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOVERADIO_MNL.mp3",
+  "other.hum_fm_1062": {
+    "url": "https://server.mediacast4u.stream/8002/stream",
+    "country": "Pakistan"
+  },
+  "other.i_love_party_hard": {
+    "url": "http://stream07.iloveradio.de/iloveradio14.mp3",
+    "country": "Germany"
+  },
+  "other.infopico_radio_999_-_general_p": {
+    "url": "https://streaming3.locucionar.com/proxy/infopico999?mp=%2Fstream",
+    "country": "Argentina"
+  },
+  "other.iran_international_https_strea": {
+    "url": "https://stream.radiojar.com/iintl_c",
+    "country": "Iran"
+  },
+  "other.jazz24": {
+    "url": "https://knkx-live-a.edge.audiocdn.com/6285_256k",
+    "country": "USA"
+  },
+  "other.kumar_sanu_radio_": {
+    "url": "https://stream-164.zeno.fm/shxt7qxapy8uv",
+    "country": "India"
+  },
   "other.mangoradio": "http://stream.mangoradio.de/",
-  "other.marudhara_radio": "https://stream.zeno.fm/eyxg23ky4x8uv",
-  "other.medi_1": "http://live.medi1.com/medi1?.mp3",
-  "other.merakiagr": "https://stream.zeno.fm/r4k1wdsshkhvv",
-  "other.mohammed_rafi_radio": "http://stream.zeno.fm/cgh735squ98uv",
-  "other.my_radio_dj": "https://stream.zeno.fm/84h97t3ewg0uv",
-  "other.myanmar_national_tv": "http://l1-xl1.myanmarnet.com/relay/mntv/ch1/stream_mobile/index.m3u8",
-  "other.orf_hitradio_\u00f63": "https://orf-live.ors-shoutcast.at/oe3-q2a.m3u",
-  "other.portales_digital": "https://stream.polarhost.cl/portalesdigital",
-  "other.radio_aashiqanaa": "https://sonic.onlineaudience.co.uk/8114/stream?listening-from-radio-garden=1657427657",
-  "other.radio_comozero": "https://sr14.inmystream.it/stream/freedom",
+  "other.medi_1": {
+    "url": "http://live.medi1.com/medi1?.mp3",
+    "country": "Morocco"
+  },
+  "other.my_radio_dj": {
+    "url": "https://stream.zeno.fm/84h97t3ewg0uv",
+    "country": "India"
+  },
+  "other.orf_hitradio_\u00f63": {
+    "url": "http://ors-sn06.ors-shoutcast.at/oe3-q2a",
+    "country": "Austria"
+  },
+  "other.radio_comozero": {
+    "url": "https://sr14.inmystream.it/stream/freedom",
+    "country": "Italy"
+  },
   "other.radio_manarat": "https://listen.radioking.com/radio/252934/stream/297385",
-  "other.radio_maria_malawi": "http://dreamsiteradiocp.com:8040/stream",
-  "other.radio_mars": "https://radiomars.ice.infomaniak.ch/radiomars-128.mp3",
-  "other.radio_mirchi_hindi": "https://eu8.fastcast4u.com/proxy/clyedupq/stream",
-  "other.radio_pakistan_islamabad": "https://whmsonic.radio.gov.pk:7003/stream",
-  "other.radio_paradise_320k": "http://stream-uk1.radioparadise.com/aac-320",
-  "other.radio_rwanda": "http://listen.rba.co.rw:8000/;",
+  "other.radio_maria_malawi": {
+    "url": "http://dreamsiteradiocp.com:8040/stream",
+    "country": "Malawi"
+  },
+  "other.radio_mars": {
+    "url": "https://radiomars.ice.infomaniak.ch/radiomars-128.mp3",
+    "country": "Morocco"
+  },
+  "other.radio_mirchi_hindi": {
+    "url": "https://eu8.fastcast4u.com/proxy/clyedupq/stream",
+    "country": "India"
+  },
+  "other.radio_pakistan_islamabad": {
+    "url": "https://whmsonic.radio.gov.pk:7003/stream",
+    "country": "Pakistan"
+  },
+  "other.radio_paradise_320k": {
+    "url": "http://stream-uk1.radioparadise.com/aac-320",
+    "country": "USA"
+  },
+  "other.radio_rwanda": {
+    "url": "http://listen.rba.co.rw:8000/;",
+    "country": "Rwanda"
+  },
   "other.radio_simba": "https://www.radiosimba.ug/stream",
-  "other.reyfm_-_original": "https://listen.reyfm.de/original_192kbps.mp3",
-  "other.rfm": "http://stream.rfm.fr/rfm.mp3",
-  "other.rire_et_chansons_-sketches-": "https://scdn.nrjaudio.fm/adwz1/fr/30407/mp3_128.mp3?origine=fluxradios&aw_0_1st.station=Rire-Chansons-SKETCHES",
+  "other.reyfm_-_original": {
+    "url": "https://listen.reyfm.de/original_192kbps.mp3",
+    "country": "Germany"
+  },
+  "other.rfm": {
+    "url": "http://stream.rfm.fr/rfm.mp3",
+    "country": "France"
+  },
+  "other.rire_et_chansons_-sketches-": {
+    "url": "https://streaming.nrjaudio.fm/ouwgjmsk6j4d?aw_0_1st.station=Rire-Chansons-CANULARS&origine=mytuner",
+    "country": "France"
+  },
   "other.sensimedia_roots_reggae_radio": "https://sensiroots.radioca.st/stream",
-  "other.sky_radio_80s_hits": "http://playerservices.streamtheworld.com/api/livestream-redirect/SRGSTR04.mp3",
-  "other.soma": "http://ice1.somafm.com/groovesalad-128-mp3",
-  "other.star_fm_cotabato": "https://stream.zenolive.com/qk23wz2nz9duv",
-  "other.star_fm_manila": "https://stream-13.zeno.fm/g1pmt17nz9duv",
-  "other.sunshine_live": "http://stream.sunshine-live.de/live/mp3-192/stream.sunshine-live.de/",
-  "other.technobasefm": "http://lw2.mp3.tb-group.fm/tb.mp3",
-  "other.tzgospel_congo_drc": "https://stream.zeno.fm/swfn5pb4tchvv",
-  "other.voa_chinese_radio": "http://voa-ingest.akamaized.net/hls/live/2035206/151_124L/playlist.m3u8",
-  "other.yourclassical_relax": "https://relax.stream.publicradio.org/relax.aac",
-  "other.\u0434\u0438\u0441\u043a\u043e\u0442\u0435\u043a\u0430_\u0441\u0441\u0441\u0440": "http://pub0302.101.ru:8000/stream/pro/aac/64/144?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpcCI6IjUuMTguMjQ4Ljk4IiwidXNlcmFnZW50IjoiTW96aWxsYVwvNS4wIChYMTE7IExpbnV4IHg4Nl82NDsgcnY6ODIuMCkgR2Vja29cLzIwMTAwMTAxIEZpcmVmb3hcLzgyLjAiLCJ1aWRfY2hhbm5lbCI6IjE0NCIsInR5cGVfY2hhbm5lbCI6ImNoYW5uZWwiLCJleHAiOjE2MDU5NjQ1MTZ9.Ln1wEJ8cHHzK_Ea6Zr8J8acdny0R9ShZ_KUKVf6TmQA",
-  "other.\u0440\u0430\u0434\u0438\u043e_\u0440\u0435\u0442\u0440\u043e\u043a\u043b\u0443\u0431": "http://retroclub.hostingradio.ru/retroclub128.aacp",
-  "other.\u0625\u0630\u0627\u0639\u0629_\u0627\u0644\u0642\u0631\u0622\u0646_\u0627\u0644\u0643\u0631\u064a\u0645_\u0645\u0646_\u0627\u0644\u0642\u0627\u0647\u0631\u0629": "http://n12.radiojar.com/8s5u5tpdtwzuv?listening-from-radio-garden=1620219571863&rj-tok=AAABeTyl2zYARSWbLVnrEOlqGw&rj-ttl=5",
-  "other.\u0627\u06cc\u0631\u0627\u0646__radio_liberty_iran_offi": "https://stream.radiojar.com/cp13r2cpn3quv",
-  "other.\u51e4\u51f0\u536b\u89c6\u4e2d\u6587\u53f0": "http://playtv-live.ifeng.com/live/06OLEGEGM4G_audio.m3u8",
-  "other.\u534e\u8bed\u91d1\u66f2500\u9996": "http://ls.qingting.fm/live/3412131.m3u8?bitrate=64",
+  "other.sky_radio_80s_hits": {
+    "url": "http://playerservices.streamtheworld.com/api/livestream-redirect/SRGSTR04.mp3",
+    "country": "Netherlands"
+  },
+  "other.soma": {
+    "url": "http://ice1.somafm.com/groovesalad-128-mp3",
+    "country": "USA"
+  },
+  "other.star_fm_manila": {
+    "url": "https://stream-13.zeno.fm/g1pmt17nz9duv",
+    "country": "Philippines"
+  },
+  "other.sunshine_live": {
+    "url": "http://stream.sunshine-live.de/live/mp3-192/stream.sunshine-live.de/",
+    "country": "Germany"
+  },
+  "other.technobasefm": {
+    "url": "https://listener3.mp3.tb-group.fm/tb.mp3",
+    "country": "Germany"
+  },
+  "other.voa_chinese_radio": {
+    "url": "http://voa-ingest.akamaized.net/hls/live/2035206/151_124L/playlist.m3u8",
+    "country": "Macao"
+  },
+  "other.yourclassical_relax": {
+    "url": "https://relax.stream.publicradio.org/relax.aac",
+    "country": "USA"
+  },
+  "other.\u0440\u0430\u0434\u0438\u043e_\u0440\u0435\u0442\u0440\u043e\u043a\u043b\u0443\u0431": {
+    "url": "http://retroclub.hostingradio.ru/retroclub128.aacp",
+    "country": "Russia"
+  },
+  "other.\u0625\u0630\u0627\u0639\u0629_\u0627\u0644\u0642\u0631\u0622\u0646_\u0627\u0644\u0643\u0631\u064a\u0645_\u0645\u0646_\u0627\u0644\u0642\u0627\u0647\u0631\u0629": {
+    "url": "http://n12.radiojar.com/8s5u5tpdtwzuv?listening-from-radio-garden=1620219571863&rj-tok=AAABeTyl2zYARSWbLVnrEOlqGw&rj-ttl=5",
+    "country": "Egypt"
+  },
+  "other.\u0627\u06cc\u0631\u0627\u0646__radio_liberty_iran_offi": {
+    "url": "https://stream.radiojar.com/cp13r2cpn3quv",
+    "country": "USA"
+  },
+  "other.\u51e4\u51f0\u536b\u89c6\u4e2d\u6587\u53f0": {
+    "url": "http://playtv-live.ifeng.com/live/06OLEGEGM4G_audio.m3u8",
+    "country": "China"
+  },
+  "other.\u534e\u8bed\u91d1\u66f2500\u9996": {
+    "url": "http://ls.qingting.fm/live/3412131.m3u8?bitrate=64",
+    "country": "China"
+  },
   "other.\u6000\u96c6\u97f3\u4e50\u4e4b\u58f0": "http://lhttp.qingting.fm/live/4804/64k.mp3",
-  "other.\u7f8e\u56fd\u4e4b\u97f3": "https://voa-ingest.akamaized.net/hls/live/2035206/151_124L/playlist.m3u8",
-  "other.\u81ea\u7531\u4e9a\u6d32": "https://rfa-ingest.akamaized.net/hls/live/2040699/RFA_AUDIO_LIVE1/master.m3u8",
+  "other.\u7f8e\u56fd\u4e4b\u97f3": {
+    "url": "https://voa-ingest.akamaized.net/hls/live/2035206/151_124L/playlist.m3u8",
+    "country": "Macao"
+  },
   "pop.1980s_zoom": "https://samcloud.spacial.com/api/listen?sid=111415&rid=194939&f=mp3,any&br=128000,any&m=sc",
-  "pop.1_splash_90s_dance": "https://c6.auracast.net/radio/8090/radio.mp3",
-  "pop.bbc_radio_2": "http://lstn.lv/bbc.m3u8?station=bbc_radio_two&bitrate=320000",
-  "pop.cherry_fm": "https://cherry.akiyaresearch.com:444/stream/89/",
-  "pop.euro": "https://stream.europafm.ro/live",
-  "pop.europa_plus": "http://ep256.hostingradio.ru:8052/europaplus256.mp3",
-  "pop.exa_fm_925_ecuador": "http://playerservices.streamtheworld.com/pls/ECUADORAAC.pls",
-  "pop.hits": "https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one",
-  "pop.love_song_radio_philippines": "http://209.126.105.44:8000/stream",
-  "pop.n-joy": "http://www.ndr.de/resources/metadaten/audio/m3u/n-joy.m3u",
-  "pop.nrj_lyon_1030_fm": "http://cdn.nrjaudio.fm/audio1/fr/40005/aac_64.mp3",
-  "pop.radio_swiss_pop": "http://stream.srg-ssr.ch/m/rsp/mp3_128",
+  "pop.1_splash_90s_dance": {
+    "url": "https://c6.auracast.net/radio/8090/radio.mp3",
+    "country": "Spain"
+  },
+  "pop.bbc_radio_2": {
+    "url": "http://as-hls-ww-live.akamaized.net/pool_74208725/live/ww/bbc_radio_two/bbc_radio_two.isml/bbc_radio_two-audio%3d96000.norewind.m3u8",
+    "country": "United Kingdom"
+  },
+  "pop.capital_fm_london": {
+    "url": "http://media-ice.musicradio.com/CapitalMP3",
+    "country": "United Kingdom"
+  },
+  "pop.cherry_fm": {
+    "url": "https://cherry.akiyaresearch.com:444/stream/89/",
+    "country": "Myanmar"
+  },
+  "pop.euro": {
+    "url": "https://dfm-disc90.hostingradio.ru/disc9096.aacp",
+    "country": "Russia"
+  },
+  "pop.europa_plus": {
+    "url": "http://ep256.hostingradio.ru:8052/europaplus256.mp3",
+    "country": "Russia"
+  },
+  "pop.exa_fm_925_ecuador": {
+    "url": "http://27423.live.streamtheworld.com:80/ECUADORAAC_SC",
+    "country": "Ecuador"
+  },
+  "pop.hits": {
+    "url": "http://as-hls-ww-live.akamaized.net/pool_01505109/live/ww/bbc_radio_one/bbc_radio_one.isml/bbc_radio_one-audio%3d96000.norewind.m3u8",
+    "country": "United Kingdom"
+  },
+  "pop.hits_1_alg\u00e9rie": {
+    "url": "https://radio12.pro-fhi.net/listen/whmnrlow/stream",
+    "country": "Algeria"
+  },
+  "pop.n-joy": {
+    "url": "http://icecast.ndr.de/ndr/njoy/live/mp3/128/stream.mp3",
+    "country": "Germany"
+  },
+  "pop.radio_navahang": {
+    "url": "https://navairan.com/;stream.nsv",
+    "country": "Iran"
+  },
+  "pop.radio_swiss_pop": {
+    "url": "http://stream.srg-ssr.ch/m/rsp/mp3_128",
+    "country": "Switzerland"
+  },
+  "pop.rmf_fm": {
+    "url": "http://195.150.20.9/RMFFM48",
+    "country": "Poland"
+  },
   "pop.u_radio": "http://uradio-aac.ice.infomaniak.ch/uradio.aac",
-  "pop.\u0440\u0435\u0442\u0440\u043e_fm": "http://retroserver.streamr.ru:8043/retro256.mp3",
-  "reggae.roots": "https://stream.radiojar.com/mg2vgc8zv4yuv",
-  "rock.1live": "http://wdr-1live-live.icecast.wdr.de/wdr/1live/live/mp3/128/stream.mp3",
-  "rock.80s80s_radio": "http://streams.80s80s.de/web/mp3-192/play.m3u",
-  "rock.classic": "http://185.33.21.112:80/rock128",
-  "rock.drgnu_-_rock_party": "http://streams.radiobob.de/rockparty/mp3-192/mediaplayer/",
-  "rock.exclusively_dire_straits": "https://streaming.exclusive.radio/er/direstraits/icecast.audio",
-  "rock.exclusively_simple_minds": "https://nl4.mystreaming.net/er/simpleminds/icecast.audio",
-  "rock.gritty_rock_radio": "https://listen.radioking.com/radio/10713/stream/224413",
-  "rock.metal": "http://ice55.securenetsystems.net/DASH45",
-  "rock.rock_fm": "http://nashe1.hostingradio.ru/rock-128.mp3",
-  "rock.swr3": "https://liveradio.swr.de/sw282p3/swr3/play.mp3",
-  "techno.minimal": "http://stream.techno.fm/radio.mp3"
+  "pop.\u0440\u0430\u0434\u0438\u043e_\u0432\u0430\u043d\u044f": {
+    "url": "https://icecast-radiovanya.cdnvideo.ru/radiovanya",
+    "country": "Russia"
+  },
+  "pop.\u0440\u0430\u0434\u0438\u043e_\u0448\u0430\u043d\u0441\u043e\u043d_radio_shanson": {
+    "url": "http://chanson.hostingradio.ru:8041/chanson256.mp3",
+    "country": "Russia"
+  },
+  "pop.\u0440\u0435\u0442\u0440\u043e_fm": {
+    "url": "http://retroserver.streamr.ru:8043/retro256.mp3",
+    "country": "Russia"
+  },
+  "punk.jr_radio": {
+    "url": "http://stream.zeno.fm/pdkt234k698uv.mp3",
+    "country": "Croatia"
+  },
+  "punk.radio_blackout": {
+    "url": "http://stream.radioblackout.org/blackout.mp3",
+    "country": "Italy"
+  },
+  "punk.real_punk_radio": "http://149.56.155.73:8080/stream",
+  "punk.teenage_kicks_radio": {
+    "url": "https://onlineradiobox.com/json/fr/teenagekicks/play",
+    "country": "United Kingdom"
+  },
+  "punk.weymouth_rocks_medium_bitrate": {
+    "url": "http://cast1.asurahosting.com:8621/med",
+    "country": "United Kingdom"
+  },
+  "reggae.alpha_boys_school_radio": {
+    "url": "http://alphaboys-live.streamguys1.com/alphaboys.mp3",
+    "country": "Jamaica"
+  },
+  "reggae.bob_s_ska_radio": {
+    "url": "http://51.255.235.165:5528/stream",
+    "country": "USA"
+  },
+  "reggae.fip_reggae": {
+    "url": "http://icecast.radiofrance.fr/fipreggae-hifi.aac",
+    "country": "France"
+  },
+  "reggae.generations_reggae": {
+    "url": "http://generations-caraibes.ice.infomaniak.ch/generations-caraibes-high.mp3",
+    "country": "France"
+  },
+  "reggae.king_dub_radio": {
+    "url": "http://london-dedicated.myautodj.com:8862/stream",
+    "country": "France"
+  },
+  "reggae.la_grosse_radio_reggae": {
+    "url": "http://hd.lagrosseradio.info/lagrosseradio-reggae-192.mp3",
+    "country": "France"
+  },
+  "reggae.nicaragua_reggae_radio_com": {
+    "url": "http://online.radiodifusion.net:8054/stream/1/",
+    "country": "Nicaragua"
+  },
+  "reggae.reggae_radio_rastamusic_com": "http://origin-rastamusic.streamguys1.com/rastamusic.mp3",
+  "reggae.roots": {
+    "url": "https://ice2.somafm.com/reggae-256-mp3",
+    "country": "USA"
+  },
+  "rock.1live": {
+    "url": "http://wdr-1live-live.icecast.wdr.de/wdr/1live/live/mp3/128/stream.mp3",
+    "country": "United Kingdom"
+  },
+  "rock.80s80s_radio": {
+    "url": "http://regiocast.streamabc.net/regc-80s80smweb2517500-mp3-192-1672667?sABC=6o205385%230%230rsrrn25prq6rn64800594444pss92o3%23&aw_0_1st.playerid=&amsparams=playerid:;skey:1797280645",
+    "country": "Germany"
+  },
+  "rock.classic": {
+    "url": "http://icy.unitedradio.it/VirginRockClassics.mp3",
+    "country": "Italy"
+  },
+  "rock.drgnu_-_rock_party": {
+    "url": "http://streams.radiobob.de/rockparty/mp3-192/mediaplayer/",
+    "country": "Germany"
+  },
+  "rock.exclusively_dire_straits": {
+    "url": "https://streaming.exclusive.radio/er/direstraits/icecast.audio",
+    "country": "United Kingdom"
+  },
+  "rock.exclusively_simple_minds": {
+    "url": "https://nl4.mystreaming.net/er/simpleminds/icecast.audio",
+    "country": "United Arab Emirates"
+  },
+  "rock.gritty_rock_radio": {
+    "url": "https://listen.radioking.com/radio/10713/stream/224413",
+    "country": "Canada"
+  },
+  "rock.metal": {
+    "url": "http://bigrradio.cdnstream1.com/5186_128",
+    "country": "USA"
+  },
+  "rock.metal_rock_radio": {
+    "url": "https://kathy.torontocast.com:2800/;",
+    "country": "USA"
+  },
+  "rock.oldies_internet_radio": {
+    "url": "http://162.244.81.98:8140/listen",
+    "country": "Mexico"
+  },
+  "rock.radio_eins": {
+    "url": "http://d111.rndfnk.com/ard/rbb/radioeins/live/mp3/128/stream.mp3?cid=01FC1WH12KJ93TCQPDSE2E5PZ9&sid=3NQm4S07NX7ZvmLUHNr7ov7E7Fc&token=MQg0YFwzaC4KBRETfuJZtZTzK2_ahZfdjPb0emFmQdk&tvf=lUS_TiH48BhkMTExLnJuZGZuay5jb20",
+    "country": "Germany"
+  },
+  "rock.radio_roks_hard_n_heavy": {
+    "url": "http://online.radioroks.ua/RadioROKS_HardnHeavy_HD",
+    "country": "Ukraine"
+  },
+  "rock.rock_ballads": {
+    "url": "http://online.radioroks.ua/RadioROKS_Ballads",
+    "country": "Ukraine"
+  },
+  "rock.rock_fm": {
+    "url": "http://nashe1.hostingradio.ru/rock-128.mp3",
+    "country": "Russia"
+  },
+  "rock.somafm_left_coast_70s_320k_mp3": {
+    "url": "https://ice5.somafm.com/seventies-320-mp3",
+    "country": "USA"
+  },
+  "rock.swr3": {
+    "url": "https://liveradio.swr.de/sw282p3/swr3/play.mp3",
+    "country": "Germany"
+  },
+  "rock.weow_fm_92_7": {
+    "url": "http://ice42.securenetsystems.net/WEOW",
+    "country": "USA"
+  },
+  "rock.\u0440\u0443\u0441\u0441\u043a\u0438\u0439_\u0440\u043e\u043a_russian_rock": {
+    "url": "http://rock.volna.top/RusRock",
+    "country": "Russia"
+  },
+  "scanner.bay_county": {
+    "url": "http://feeds.baycountyscanner.org:8010/scanner.mp3",
+    "country": "USA"
+  },
+  "scanner.kamloops_fire_rescue": {
+    "url": "http://icecast0.scanbc.com/kamloops",
+    "country": "Canada"
+  },
+  "scanner.san_mateo_fire_dispatch": {
+    "url": "https://cast1.sql2.smrn.com/7401/",
+    "country": "USA"
+  },
+  "scanner.sf_10-33_ambient": {
+    "url": "https://ice1.somafm.com/sf1033-128-mp3",
+    "country": "USA"
+  },
+  "scanner.sf_police_ambient": {
+    "url": "https://ice1.somafm.com/scanner-128-mp3",
+    "country": "USA"
+  },
+  "scanner.travis_county_police": {
+    "url": "http://audio1.radioreference.com/907330774",
+    "country": "USA"
+  },
+  "shortwave.wbcq_the_planet": {
+    "url": "http://splatterbox.us/wbcq1",
+    "country": "USA"
+  },
+  "soul.100_hip_hop_and_rnb_fm": {
+    "url": "https://ice64.securenetsystems.net/LFTM",
+    "country": "USA"
+  },
+  "soul.181_fm_soul": {
+    "url": "https://listen.181fm.com/181-soul_128k.mp3",
+    "country": "USA"
+  },
+  "soul.977_jamz": {
+    "url": "http://26343.live.streamtheworld.com/977_JAMZ_SC",
+    "country": "USA"
+  },
+  "soul.generations": {
+    "url": "http://generationfm.ice.infomaniak.ch/generationfm-high.mp3",
+    "country": "France"
+  },
+  "soul.jazz_radio_soul": {
+    "url": "http://jazz-wr10.ice.infomaniak.ch/jazz-wr10-128.mp3",
+    "country": "France"
+  },
+  "soul.uganda_djs": {
+    "url": "https://stream.zeno.fm/muzrp86994zuv",
+    "country": "Uganda"
+  },
+  "soundtrack.laut_fm_007": {
+    "url": "http://stream.laut.fm/007",
+    "country": "Germany"
+  },
+  "soundtrack.laut_fm_chillharmonie": {
+    "url": "https://chillharmonie.stream.laut.fm/chillharmonie",
+    "country": "Germany"
+  },
+  "soundtrack.movie_soundtracks_hits_radio_1_fm": {
+    "url": "https://strm112.1.fm/moviesoundtracks_mobile_mp3",
+    "country": "USA"
+  },
+  "space.deep_space_one": {
+    "url": "https://ice1.somafm.com/deepspaceone-128-mp3",
+    "country": "USA"
+  },
+  "space.mission_control": {
+    "url": "https://ice1.somafm.com/missioncontrol-128-mp3",
+    "country": "USA"
+  },
+  "space.space_station_soma": {
+    "url": "https://ice1.somafm.com/spacestation-128-mp3",
+    "country": "USA"
+  },
+  "space.third_rock_radio": {
+    "url": "https://rfcm.streamguys1.com/thirdrock-mp3",
+    "country": "USA"
+  },
+  "talk.lbc_london_national_stream": {
+    "url": "http://media-ice.musicradio.com/LBCUKMP3Low",
+    "country": "United Kingdom"
+  },
+  "talk.mercy_r\u00e1di\u00f3_kabar\u00e9": {
+    "url": "http://stream.mercyradio.eu/kabare.mp3",
+    "country": "Hungary"
+  },
+  "talk.radio_mojdeh_iranian_farsi_persian_c": {
+    "url": "https://ic2326.c1261.fastserv.com/rm128",
+    "country": "Iran"
+  },
+  "talk.walm_2_hd": {
+    "url": "https://icecast.walmradio.com:8443/walm2",
+    "country": "USA"
+  },
+  "talk.\u0433\u043e\u0432\u043e\u0440\u0438\u0442_\u043c\u043e\u0441\u043a\u0432\u0430": {
+    "url": "http://media.govoritmoskva.ru:8880/ru64.mp3",
+    "country": "Russia"
+  },
+  "talk.\u0440\u0430\u0434\u0438\u043e_\u043a\u043d\u0438\u0433\u0430": {
+    "url": "http://bookradio.hostingradio.ru:8069/fm",
+    "country": "Russia"
+  },
+  "techno.1_fm_deep_techno_deep_house": {
+    "url": "http://strm112.1.fm/deeptech_mobile_mp3",
+    "country": "Switzerland"
+  },
+  "techno.deep_radio": {
+    "url": "http://stream.deep.radio/hd",
+    "country": "Netherlands"
+  },
+  "techno.ibiza_global_radio": {
+    "url": "http://ibizaglobalradio.streaming-pro.com:8024/listen.pls",
+    "country": "Spain"
+  },
+  "techno.laut_fm_housebomb": {
+    "url": "http://housebomb-fn.stream.laut.fm/housebomb-fn?t302=2018-02-10_16-10-52&uuid=bff87322-9a02-49f3-9ac6-a2c1457286dc",
+    "country": "Germany"
+  },
+  "techno.minimal": {
+    "url": "http://stream.techno.fm/radio.mp3",
+    "country": "United Kingdom"
+  },
+  "techno.minimal_mix_radio": "http://orion.shoutca.st:8750/",
+  "techno.phever_dublin": {
+    "url": "http://uk1.internet-radio.com:8200/live",
+    "country": "Ireland"
+  },
+  "techno.rdmix_djset_70s_80s_90s": {
+    "url": "https://cast1.torontocast.com:4560/stream",
+    "country": "Canada"
+  },
+  "techno.traxx_fm_tech_minimal": {
+    "url": "http://traxx020.ice.infomaniak.ch/traxx020-low.mp3",
+    "country": "Switzerland"
+  },
+  "trance.1_fm_absolute_trance_euro_radio": {
+    "url": "http://strm112.1.fm/trance_mobile_mp3",
+    "country": "Switzerland"
+  },
+  "trance.1_fm_amsterdam_trance_radio": {
+    "url": "http://strm112.1.fm/atr_mobile_mp3",
+    "country": "Switzerland"
+  },
+  "trance.beirut_nights_radio_aac": {
+    "url": "http://byblosnights.com:6190/",
+    "country": "Lebanon"
+  },
+  "trance.dance_uk_radio_danceradiouk": {
+    "url": "http://51.89.148.171:8022/stream",
+    "country": "United Kingdom"
+  },
+  "trance.eska_gor\u0105ca_100": {
+    "url": "http://ic1.smcdn.pl/6120-1.mp3",
+    "country": "Poland"
+  },
+  "trance.pulsradio_90_s": "http://213.251.190.165/puls90HD.mp3",
+  "weather.noaa_altoona": {
+    "url": "http://streams.prosaic-expressions.com/wng589.mp3",
+    "country": "USA"
+  },
+  "weather.noaa_athens_georgia": {
+    "url": "https://wxradio.org/GA-Athens-WXK56",
+    "country": "USA"
+  },
+  "weather.noaa_dallas": {
+    "url": "https://wxradio.org/TX-Dallas-KEC56",
+    "country": "USA"
+  },
+  "weather.noaa_frankfort": {
+    "url": "https://wxradio.org/KY-Frankfort-WZ2523",
+    "country": "USA"
+  },
+  "weather.noaa_indianapolis": {
+    "url": "http://wxradio.org:8000/IN-Indianapolis-KEC74",
+    "country": "USA"
+  },
+  "weather.noaa_manassas": {
+    "url": "http://stream.mikev.com/khb36.mp3",
+    "country": "USA"
+  },
+  "weather.noaa_memphis": {
+    "url": "https://usa10.fastcast4u.com:3210/1",
+    "country": "USA"
+  },
+  "weather.noaa_monterey": {
+    "url": "https://wxradio.org/CA-Monterey-KEC49",
+    "country": "USA"
+  },
+  "weather.noaa_new_york": {
+    "url": "https://wxradio.org/NY-NewYorkCity-KWO35",
+    "country": "USA"
+  },
+  "weather.noaa_peoria": {
+    "url": "https://wxradio.org/IL-Peoria-WXJ71",
+    "country": "USA"
+  },
+  "weather.noaa_pittsburgh": {
+    "url": "https://wxradio.org/PA-Pittsburgh-KIH35",
+    "country": "USA"
+  },
+  "weather.noaa_puget_sound_marine": {
+    "url": "https://wxradio.bobc.io/stream/WWG24",
+    "country": "USA"
+  },
+  "weather.noaa_seattle": {
+    "url": "https://wxradio.bobc.io/stream/KHB60",
+    "country": "USA"
+  },
+  "weather.noaa_stillwater": {
+    "url": "https://wxradio.org/OK-Stillwater-WNG654",
+    "country": "USA"
+  },
+  "world.abc_portugal": {
+    "url": "http://centova.radio.com.pt:8547/;",
+    "country": "Portugal"
+  },
+  "world.bytefm_192k": {
+    "url": "https://bytefm.cast.addradio.de/bytefm/main/high/stream",
+    "country": "Germany"
+  },
+  "world.fip_musiques_du_monde": {
+    "url": "http://icecast.radiofrance.fr/fipworld-hifi.aac",
+    "country": "France"
+  },
+  "world.radio_in_beograd": {
+    "url": "https://radio3-64ssl.streaming.rs:9212/;*.mp3",
+    "country": "Serbia"
+  },
+  "world.radio_sunce": {
+    "url": "http://shoutcast.pondi.hr:8002/;*.mp3",
+    "country": "Croatia"
+  },
+  "world.yabiladi_chaabi_maroc": {
+    "url": "https://radio.yabiladi.com:8102/;stream.mp3",
+    "country": "Morocco"
+  }
 }

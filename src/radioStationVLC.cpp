@@ -1,4 +1,5 @@
 #include "RadioStationVLC.h"
+#include <algorithm>
 #include <cerrno>
 #include <cstring>
 #include <new>
@@ -135,12 +136,16 @@ void RadioStationVLC::update(ofEventArgs&) {
     if(!isPlaying.get() || !vlcInstance) return;
 
     const float now = ofGetElapsedTimef();
+    if(now - lastMetadataAt >= 1.0f) {
+        lastMetadataAt = now;
+        updateMetadata();
+    }
     const uint64_t frames = decodedFrames.load(std::memory_order_relaxed);
     if(frames != observedDecodedFrames) {
         observedDecodedFrames = frames;
         lastDecodedAt = now;
-        if(stationSelector >= 0 && stationSelector < (int)stationNames.size()) {
-            const string playing = "Playing: " + stationNames[stationSelector];
+        if(playingStation >= 0 && playingStation < (int)stationNames.size()) {
+            const string playing = "Playing: " + stationNames[playingStation];
             if(status.get() != playing) status.set(playing);
         }
         return;
@@ -153,8 +158,8 @@ void RadioStationVLC::update(ofEventArgs&) {
     if(now - lastDecodedAt < (ended ? 10.0f : 20.0f)) return;
 
     ofLogWarning("RadioStationVLC") << "No decoded audio from "
-        << (stationSelector >= 0 && stationSelector < (int)stationNames.size()
-            ? stationNames[stationSelector] : "selected station")
+        << (playingStation >= 0 && playingStation < (int)stationNames.size()
+            ? stationNames[playingStation] : "selected station")
         << "; reconnecting";
     startStream();
 }
@@ -201,11 +206,26 @@ void RadioStationVLC::setupParameters() {
     addParameter(numChannels);
 #endif
     addParameter(volume);
+    addParameterDropdown(categorySelector, "Category", 0, categoryNames);
+    addParameterDropdown(countrySelector, "Country", 0, countryNames);
     addParameterDropdown(stationSelector, "Station", 0, stationNames);
+    rebuildStationDropdown();
+
+    // A new node starts on BBC World Service; presets set their own station.
+    const auto bbc = std::find(stationNames.begin(), stationNames.end(), "news.bbc");
+    if(bbc != stationNames.end()) {
+        const auto row = std::find(visibleStations.begin(), visibleStations.end(),
+                                   (int)(bbc - stationNames.begin()));
+        if(row != visibleStations.end()) stationSelector = (int)(row - visibleStations.begin());
+    }
     addParameterDropdown(deviceSelector, "Audio Device", 0, deviceNames);
     addParameter(channelSelector);
     addParameter(isPlaying);
     addParameter(outputToSC);
+    // Read-only and never stored: it describes the live stream, not the patch.
+    addParameter(metadata, ofxOceanodeParameterFlags_DisableInConnection |
+                           ofxOceanodeParameterFlags_DisableSavePreset |
+                           ofxOceanodeParameterFlags_DisableSaveProject);
 
 #if RADIO_VLC_HAS_SC
     // Expose the SC audio output port so other nodes can connect to it
@@ -216,6 +236,9 @@ void RadioStationVLC::setupParameters() {
     listeners.push(isPlaying.newListener([this](bool& state) {
         onPlayStateChanged(state);
     }));
+
+    listeners.push(categorySelector.newListener([this](int&) { onFilterChanged(); }));
+    listeners.push(countrySelector.newListener([this](int&) { onFilterChanged(); }));
 
     listeners.push(stationSelector.newListener([this](int& index) {
         onStationChanged(index);
@@ -260,9 +283,18 @@ string RadioStationVLC::getVLCOptions() const {
 }
 
 void RadioStationVLC::startStream() {
-    if(!vlcInstance || stationSelector >= stationUrls.size()) return;
+    const int station = currentStation();
+    if(!vlcInstance) return;
+    if(station < 0) {
+        // The filters can match nothing, and a row can be the placeholder
+        // of a station that was removed from stations.json.
+        stopStream();
+        status.set(visibleStations.empty() ? "No station matches the filters" : "Station no longer available");
+        return;
+    }
 
     stopStream();
+    playingStation = station;
     decodedFrames.store(0, std::memory_order_relaxed);
     observedDecodedFrames = 0;
     lastDecodedAt = ofGetElapsedTimef();
@@ -283,7 +315,8 @@ void RadioStationVLC::startStream() {
     }
 
     try {
-        string url = stationUrls[stationSelector];
+        string url = stationUrls[station];
+        requestInfo(url);
         string options = getVLCOptions();
         
         // Create media with SMEM options
@@ -323,7 +356,7 @@ void RadioStationVLC::startStream() {
         // Start playback
         if(libvlc_media_player_play(mediaPlayer) == 0) {
             isStreamActive = true;
-            status.set("Connecting: " + stationNames[stationSelector]);
+            status.set("Connecting: " + stationNames[station]);
         } else {
             stopStream();
             status.set("Playback failed");
@@ -366,10 +399,19 @@ void RadioStationVLC::stopStream() {
     audioBuffer->clear();
     isStreamActive = false;
     status.set("Stopped");
+    requestInfo("");
+    if(!metadata.get().empty()) metadata.set("");
 }
 
 void RadioStationVLC::cleanup() {
     stopStream();
+
+    {
+        std::lock_guard<std::mutex> lock(infoMutex);
+        infoQuit = true;
+    }
+    infoWake.notify_all();
+    if(infoThread.joinable()) infoThread.join();
 
     if(audioUnit) {
         cleanupAudioUnit();  // AudioOutputUnitStop + dispose — audio thread is dead after this
@@ -464,14 +506,97 @@ void RadioStationVLC::smemAudioPostrender(void* data, uint8_t* p_pcm_buffer,
 // Event Handlers
 void RadioStationVLC::onPlayStateChanged(bool& state) {
     if(state) {
-        startStream();
+        // A preset sets Play before Station; the recall starts the stream
+        // once, after both dropdowns are in place.
+        if(!recallingPreset) startStream();
     } else {
         stopStream();
     }
 }
 
 void RadioStationVLC::onStationChanged(int& index) {
-    if(isPlaying) {
+    if(recallingPreset) return;
+    if(isPlaying && currentStation() != playingStation) {
+        startStream();
+    }
+}
+
+void RadioStationVLC::onFilterChanged() {
+    // visibleStations still describes the previous filters here, so this is
+    // the station that was selected before the change.
+    const int previous = currentStation();
+    rebuildStationDropdown();
+
+    // Keep the station when the new filters also list it (switching to or
+    // from "all"); otherwise fall to the first station that matches.
+    const auto it = std::find(visibleStations.begin(), visibleStations.end(), previous);
+    stationSelector = previous >= 0 && it != visibleStations.end() ? (int)(it - visibleStations.begin()) : 0;
+}
+
+void RadioStationVLC::presetSave(ofJson& json) {
+    RadioStationVLCBase::presetSave(json);
+    const int station = currentStation();
+    if(station >= 0) json["StationName"] = stationNames[station];
+    if(categorySelector >= 0 && categorySelector < (int)categoryNames.size()) {
+        json["CategoryName"] = categoryNames[categorySelector];
+    }
+    if(countrySelector >= 0 && countrySelector < (int)countryNames.size()) {
+        json["CountryName"] = countryNames[countrySelector];
+    }
+}
+
+void RadioStationVLC::presetRecallBeforeSettingParameters(ofJson& json) {
+    RadioStationVLCBase::presetRecallBeforeSettingParameters(json);
+    recallingPreset = true;
+
+    // Resolve the saved station to an index into stationNames, then rewrite
+    // the dropdown values so they point at it in the current list.
+    int station = -1;
+    if(json.contains("StationName") && json["StationName"].is_string()) {
+        const auto it = std::find(stationNames.begin(), stationNames.end(),
+                                  json["StationName"].get<string>());
+        if(it != stationNames.end()) station = (int)(it - stationNames.begin());
+    } else if(!json.contains("Category") && json.contains("Station")) {
+        // Preset from before the Category dropdown: Station indexed the full
+        // list. Presets store numbers as strings ("37").
+        const ofJson& value = json["Station"];
+        if(value.is_number_integer()) station = value.get<int>();
+        else if(value.is_string())    station = ofToInt(value.get<string>());
+    }
+    if(station < 0 || station >= (int)stationNames.size()) return;
+
+    // Restore the saved filters when they still list the station; otherwise
+    // widen them until it shows up ("all" / "all" always does).
+    auto indexOf = [&json](const char* key, const vector<string>& names) {
+        if(json.contains(key) && json[key].is_string()) {
+            const auto it = std::find(names.begin(), names.end(), json[key].get<string>());
+            if(it != names.end()) return (int)(it - names.begin());
+        }
+        return 0;
+    };
+    int category = indexOf("CategoryName", categoryNames);
+    int country  = indexOf("CountryName", countryNames);
+    vector<int> rows = stationsMatching(category, country);
+    auto row = std::find(rows.begin(), rows.end(), station);
+    if(row == rows.end() && country != 0) {
+        country = 0;
+        rows = stationsMatching(category, country);
+        row = std::find(rows.begin(), rows.end(), station);
+    }
+    if(row == rows.end()) {
+        category = 0;
+        rows = stationsMatching(category, country);
+        row = std::find(rows.begin(), rows.end(), station);
+    }
+    json["Category"] = category;
+    json["Country"]  = country;
+    json["Station"]  = (int)(row - rows.begin());
+}
+
+void RadioStationVLC::presetRecallAfterSettingParameters(ofJson& json) {
+    RadioStationVLCBase::presetRecallAfterSettingParameters(json);
+    recallingPreset = false;
+    if(isPlaying && (!isStreamActive || currentStation() != playingStation)) {
         startStream();
     }
 }
@@ -763,6 +888,7 @@ try {
     ofJson json = ofLoadJson(path);
     stationNames.clear();
     stationUrls.clear();
+    stationCountries.clear();
     
     // Sort keys for consistent order
     vector<string> keys;
@@ -772,21 +898,217 @@ try {
     std::sort(keys.begin(), keys.end());
     
     for(const auto& key : keys) {
+        // An entry is either a URL or {"url": ..., "country": ...}.
+        const ofJson& entry = json[key];
+        string url, country;
+        if(entry.is_string()) {
+            url = entry.get<string>();
+        } else if(entry.is_object() && entry.contains("url") && entry["url"].is_string()) {
+            url = entry["url"].get<string>();
+            if(entry.contains("country") && entry["country"].is_string()) {
+                country = entry["country"].get<string>();
+            }
+        }
+        if(url.empty()) continue;
         stationNames.push_back(key);
-        stationUrls.push_back(json[key]);
+        stationUrls.push_back(url);
+        stationCountries.push_back(country);
     }
     
-    ofLogNotice("RadioStationVLC") << "Loaded " << stationNames.size() << " stations";
-    
-    // Update station selector range if needed
-    if(stationSelector.getMax() != stationNames.size() - 1) {
-        stationSelector.setMax(stationNames.size() - 1);
+    // Keys are sorted, so each category's stations are contiguous and the
+    // categories come out in alphabetical order.
+    categoryNames = {"all"};
+    for(const auto& name : stationNames) {
+        const string category = categoryOf(name);
+        if(categoryNames.back() != category &&
+           std::find(categoryNames.begin(), categoryNames.end(), category) == categoryNames.end()) {
+            categoryNames.push_back(category);
+        }
     }
-    
+
+    // station_order.json: names in the row order the unfiltered list must keep.
+    unfilteredRows.clear();
+    unfilteredLabels.clear();
+    vector<bool> placed(stationNames.size(), false);
+    const string orderPath = ofToDataPath("radio/station_order.json");
+    if(ofFile::doesFileExist(orderPath)) {
+        const ofJson order = ofLoadJson(orderPath);
+        if(order.is_array()) {
+            for(const auto& item : order) {
+                if(!item.is_string()) continue;
+                const string name = item.get<string>();
+                const auto it = std::lower_bound(stationNames.begin(), stationNames.end(), name);
+                const bool found = it != stationNames.end() && *it == name;
+                const int index = found ? (int)(it - stationNames.begin()) : -1;
+                if(found && placed[index]) continue;            // listed twice
+                if(found) placed[index] = true;
+                unfilteredRows.push_back(index);
+                unfilteredLabels.push_back(found ? name : "(removed) " + name);
+            }
+        }
+    }
+    for(int i = 0; i < (int)stationNames.size(); i++) {
+        if(placed[i]) continue;
+        unfilteredRows.push_back(i);
+        unfilteredLabels.push_back(stationNames[i]);
+    }
+
+    countryNames = {"all"};
+    vector<string> countries;
+    for(const auto& country : stationCountries) {
+        if(!country.empty()) countries.push_back(country);
+    }
+    std::sort(countries.begin(), countries.end());
+    countries.erase(std::unique(countries.begin(), countries.end()), countries.end());
+    countryNames.insert(countryNames.end(), countries.begin(), countries.end());
+
+    ofLogNotice("RadioStationVLC") << "Loaded " << stationNames.size() << " stations in "
+                                   << categoryNames.size() - 1 << " categories and "
+                                   << countryNames.size() - 1 << " countries";
+
 } catch(const std::exception& e) {
     ofLogError("RadioStationVLC") << "Error loading stations: " << e.what();
     status.set("Error loading stations");
 }
+}
+
+string RadioStationVLC::categoryOf(const string& stationName) {
+const size_t dot = stationName.find('.');
+return dot == string::npos || dot == 0 ? "other" : stationName.substr(0, dot);
+}
+
+vector<int> RadioStationVLC::stationsMatching(int category, int country) const {
+// Index 0 of either dropdown is "all". A station with no country in
+// stations.json only shows under "all" countries.
+vector<int> result;
+const bool anyCategory = category <= 0 || category >= (int)categoryNames.size();
+const bool anyCountry  = country  <= 0 || country  >= (int)countryNames.size();
+if(anyCategory && anyCountry) return unfilteredRows;
+for(int i = 0; i < (int)stationNames.size(); i++) {
+    if(!anyCategory && categoryOf(stationNames[i]) != categoryNames[category]) continue;
+    if(!anyCountry  && stationCountries[i] != countryNames[country]) continue;
+    result.push_back(i);
+}
+return result;
+}
+
+int RadioStationVLC::currentStation() const {
+const int row = stationSelector.get();
+return row >= 0 && row < (int)visibleStations.size() ? visibleStations[row] : -1;
+}
+
+void RadioStationVLC::rebuildStationDropdown() {
+const int category = categorySelector.get();
+visibleStations = stationsMatching(category, countrySelector.get());
+
+// Inside a category the prefix is redundant; other lists keep the full name.
+const bool anyCategory = category <= 0 || category >= (int)categoryNames.size();
+const bool anyCountry  = countrySelector.get() <= 0 || countrySelector.get() >= (int)countryNames.size();
+vector<string> labels;
+if(anyCategory && anyCountry) {
+    labels = unfilteredLabels;
+} else {
+    for(int index : visibleStations) {
+        const string& name = stationNames[index];
+        const size_t dot = name.find('.');
+        labels.push_back(anyCategory || dot == string::npos || dot == 0 ? name : name.substr(dot + 1));
+    }
+}
+
+stationSelector.setMax(std::max(0, (int)labels.size() - 1));
+getOceanodeParameter(stationSelector).setDropdownOptions(labels);
+}
+
+void RadioStationVLC::requestInfo(const string& url) {
+{
+    std::lock_guard<std::mutex> lock(infoMutex);
+    infoUrl = url;
+    infoSerial++;
+    info = IcyStreamInfo();
+}
+if(!url.empty() && !infoThread.joinable()) {
+    infoThread = std::thread([this] { infoLoop(); });
+}
+infoWake.notify_all();
+}
+
+void RadioStationVLC::infoLoop() {
+uint64_t served = 0;
+bool repoll = false;
+std::unique_lock<std::mutex> lock(infoMutex);
+while(!infoQuit) {
+    // Ask at once after a station change. Only streams that carry track
+    // titles are asked again (every 15 s); for the rest the headers never
+    // change, and each question is one more listener on a small feed.
+    const auto changed = [&] { return infoQuit || infoSerial != served; };
+    if(repoll) infoWake.wait_for(lock, std::chrono::seconds(15), changed);
+    else       infoWake.wait(lock, changed);
+    if(infoQuit) break;
+    const bool stationChanged = infoSerial != served;
+    served = infoSerial;
+    const string url = infoUrl;
+    if(url.empty()) { repoll = false; continue; }
+
+    lock.unlock();
+    const IcyStreamInfo fetched = fetchIcyStreamInfo(url, [this, served] {
+        std::lock_guard<std::mutex> guard(infoMutex);
+        return infoQuit || infoSerial != served;
+    });
+    lock.lock();
+    // Keep what is already shown when a later poll fails or returns nothing.
+    if(infoSerial == served && !fetched.empty()) info = fetched;
+    if(stationChanged) repoll = !fetched.track.empty();
+}
+}
+
+void RadioStationVLC::updateMetadata() {
+IcyStreamInfo stream;
+{
+    std::lock_guard<std::mutex> lock(infoMutex);
+    stream = info;
+}
+
+// libVLC reads the same fields itself on plain http streams, and the tags of
+// formats that are not Icecast-style. Use it for whatever is still missing.
+if(mediaPlayer) {
+    if(libvlc_media_t* playing = libvlc_media_player_get_media(mediaPlayer)) { // retained
+        auto meta = [playing](libvlc_meta_t field) {
+            char* text = libvlc_media_get_meta(playing, field);
+            string result = text ? text : "";
+            if(text) libvlc_free(text);
+            return ofTrim(result);
+        };
+        // Until a stream answers, VLC's Title is just the end of the URL.
+        const string title = meta(libvlc_meta_Title);
+        const bool titleIsUrl = playingStation >= 0 && playingStation < (int)stationUrls.size() &&
+                                ofIsStringInString(stationUrls[playingStation], title);
+        if(stream.name.empty() && !titleIsUrl) stream.name = title;
+        if(stream.track.empty())               stream.track = meta(libvlc_meta_NowPlaying);
+        if(stream.genre.empty())               stream.genre = meta(libvlc_meta_Genre);
+        if(stream.description.empty())         stream.description = meta(libvlc_meta_Description);
+        libvlc_media_release(playing);
+    }
+}
+
+string format;
+if(!stream.bitrate.empty()) format = stream.bitrate + " kbps";
+const size_t slash = stream.contentType.find('/');
+if(slash != string::npos) {
+    format += (format.empty() ? "" : " ") + ofToUpper(stream.contentType.substr(slash + 1));
+}
+const string country = playingStation >= 0 && playingStation < (int)stationCountries.size()
+                     ? stationCountries[playingStation] : "";
+
+string text;
+for(const string& part : {stream.track, stream.name, stream.genre, stream.description, country, format}) {
+    if(part.empty() || ofIsStringInString(text, part)) continue;
+    if(!text.empty()) text += " | ";
+    text += part;
+}
+if(text.empty() && playingStation >= 0 && playingStation < (int)stationNames.size()) {
+    text = stationNames[playingStation] + " (no stream info)";
+}
+if(metadata.get() != text) metadata.set(text);
 }
 
 void RadioStationVLC::loadAudioDevices() {

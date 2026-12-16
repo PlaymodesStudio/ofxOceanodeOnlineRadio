@@ -18,6 +18,7 @@
 #endif
 
 #include "OceanodeRadioSHM.h"
+#include "icyStreamInfo.h"
 #include <vlc/vlc.h>
 #include <AudioToolbox/AudioToolbox.h>
 #include <CoreAudio/CoreAudio.h>
@@ -28,6 +29,8 @@
 #include <vector>
 #include <mutex>
 #include <atomic>
+#include <condition_variable>
+#include <thread>
 
 class SMEMAudioBuffer {
 public:
@@ -76,6 +79,12 @@ public:
 
     void setup() override;
     void update(ofEventArgs& args) override;
+
+    // Presets store the station by name: the Station dropdown only lists the
+    // selected category, and stations.json can gain or lose entries.
+    void presetSave(ofJson& json) override;
+    void presetRecallBeforeSettingParameters(ofJson& json) override;
+    void presetRecallAfterSettingParameters(ofJson& json) override;
 
 #if RADIO_VLC_HAS_SC
     // scNode overrides — only compiled when ofxOceanodeSuperCollider is present
@@ -126,18 +135,32 @@ private:
 #endif
 
     // Parameters
-    ofParameter<int>    stationSelector;
+    ofParameter<int>    categorySelector;
+    ofParameter<int>    countrySelector;
+    ofParameter<int>    stationSelector;   // row of the Station dropdown, not an index into stationNames
     ofParameter<int>    deviceSelector;
     ofParameter<int>    channelSelector{"Output Channel", 1, 1, 64};
     ofParameter<bool>   isPlaying{"Play", false};
     ofParameter<float>  volume{"Volume", 1.0, 0.0, 1.0};
     ofParameter<bool>   outputToSC{"Output to SC", false};
     ofParameter<string> status{"Status", "Initializing..."};
+    ofParameter<string> metadata{"Info", ""};   // what the tuned stream reports about itself
     ofEventListeners    listeners;
 
     // Data
-    vector<string>          stationNames;
+    vector<string>          stationNames;      // every station, "category.name"
     vector<string>          stationUrls;
+    vector<string>          categoryNames{"all"}; // "all" followed by the name prefixes
+    vector<string>          stationCountries;  // parallel to stationNames, "" when unknown
+    vector<string>          countryNames{"all"};  // "all" followed by the countries in stations.json
+    vector<int>             visibleStations;   // Station dropdown row -> index into stationNames, -1 = removed
+    // Row order of the unfiltered list. Patches drive Station with raw row
+    // numbers, so station_order.json pins the rows that existed before; a
+    // pinned station that is gone keeps its row as a placeholder (-1).
+    vector<int>             unfilteredRows;
+    vector<string>          unfilteredLabels;
+    int                     playingStation{-1};
+    bool                    recallingPreset{false};
     vector<string>          deviceNames;
     vector<AudioDeviceInfo> devices;
     string                  currentUrl;
@@ -146,6 +169,7 @@ private:
     std::atomic<uint64_t>   decodedFrames{0};
     uint64_t                observedDecodedFrames{0};
     float                   lastDecodedAt{0.0f};
+    float                   lastMetadataAt{0.0f};
 
     // SHM bridge to SuperCollider
     void*            shmBase{nullptr};
@@ -178,6 +202,23 @@ private:
 
     // Utility functions
     void loadStations();
+    static string categoryOf(const string& stationName);
+    vector<int> stationsMatching(int category, int country) const;
+    int  currentStation() const;            // index into stationNames, -1 if none
+    void rebuildStationDropdown();
+    void updateMetadata();
+
+    // Stream info is read on a worker thread: it opens its own connection to
+    // the station and must never stall the GUI thread.
+    std::thread             infoThread;
+    std::mutex              infoMutex;
+    std::condition_variable infoWake;
+    string                  infoUrl;          // station to ask, "" while stopped
+    uint64_t                infoSerial{0};    // bumped on every station change
+    IcyStreamInfo           info;
+    bool                    infoQuit{false};
+    void infoLoop();
+    void requestInfo(const string& url);
     void loadAudioDevices();
     void updateChannelCount();
     bool recreateAudioUnit();
@@ -191,6 +232,7 @@ private:
     // Event handlers
     void onPlayStateChanged(bool& state);
     void onStationChanged(int& index);
+    void onFilterChanged();
     void onDeviceChanged(int& index);
     void onVolumeChanged(float& value);
     void onOutputModeChanged(bool& val);

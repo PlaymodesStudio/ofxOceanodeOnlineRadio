@@ -78,12 +78,46 @@ To customize your stations:
 ```
 
 ### Station Categories
-Stations can be organized by categories using dot notation:
+The part of a station name before the first dot is its category:
 - `classical.mozart`
 - `jazz.swiss`
-- `ambient.sleep`
+- `atc.tokyo_haneda_tower`
 
-This helps organize stations in the node's selection dropdown.
+The node has three dropdowns. **Category** lists `all` followed by every category found in `stations.json`. **Country** lists `all` followed by every country found there. **Station** lists the stations that match both. Adding a station under a new prefix creates a new category. Names without a dot go to `other`.
+
+### Countries
+An entry is either a URL or an object that also names the station's country:
+```json
+{
+    "jazz.swiss": "http://stream.url",
+    "jazz.radio_x": { "url": "http://another.url", "country": "Spain" }
+}
+```
+A station without a country only shows when Country is `all`.
+
+### Station order
+Patches can drive the **Station** input with a number, which is a row of the Station dropdown. With both filters on `all`, the optional `data/radio/station_order.json` (an array of station names) fixes which station sits on which row; stations not listed follow in alphabetical order. A listed station that is no longer in `stations.json` keeps its row as a `(removed)` placeholder that plays nothing, so the rows after it do not shift. The file shipped with the addon holds the order of the original 163 stations.
+
+Use direct stream URLs. Playlist links (`.pls`, `.m3u`) open in the VLC app but produce no audio in the node; `.m3u8` (HLS) streams do work.
+
+### Stream info
+The **Info** field at the bottom of the node shows what the tuned stream reports about itself: current track, station name, genre, description, country and format. It is refreshed every 15 seconds while playing, is not saved in presets, and can be connected to other nodes. Streams that send nothing show the station name followed by `(no stream info)`.
+
+Presets store the station by name, so they keep pointing at the same station when `stations.json` gains or loses entries. Presets saved before the Category dropdown existed stored only a position in the full list. They are read that way, so they still point at the right station only while `stations.json` is unchanged. To migrate one, load it and save it again before adding stations to the project's `stations.json`.
+
+### Non-broadcast feeds
+Besides regular radio, the default list includes:
+
+| Category | Content | Source |
+|---|---|---|
+| `atc` | Airport tower, ground and approach radio | LiveATC.net (`https://d.liveatc.net/<mount>`) |
+| `scanner` | Police, fire and dispatch scanners | SomaFM and independent feeds |
+| `space` | NASA mission audio and space-themed stations | SomaFM, Third Rock Radio |
+| `weather` | NOAA Weather Radio relays | wxradio.org and others |
+| `morse` | Continuous morse code at several speeds | morseops.com |
+| `shortwave` | Shortwave broadcaster relays | WBCQ |
+
+These feeds are quiet most of the time and speak in bursts. Volunteer-run feeds go offline without notice, and LiveATC mounts change; test a feed in VLC before relying on it. Listening to air-traffic or police radio is restricted in some countries, and LiveATC's terms cover personal, non-commercial use, so check them before using a feed in a public piece.
 
 ### Finding Stations
 You can find radio stream URLs from:
